@@ -1,0 +1,40 @@
+\section{Feedback and Periodic Retraining}
+\label{sec:learn}
+This is the part of the application concerning online learning: what users enter regarding feedback is sent to the server as a labeled sample, and at a fixed interval, the server retrains on its own.
+
+\subsection{From Feedback to a New Model}
+\begin{itemize}
+  \item \textbf{Feedback.} Both client applications under every result will ask for the actual salary. POST /feedback will accept it as long as it falls between \$10k and \$1M; provided there is a valid prediction id, and provided that prediction has never received feedback before. The row is stored in SQLite as typed (names, not encoded numbers) along with the model version that answered.
+  \item \textbf{Scheduling.} Once daily at midnight, a background process evaluates whether at least 100 new feedback entries have been added. The time period between evaluations and the number of new entries required to prompt a retraining are adjustable. In the video demonstration, the evaluation occurs every 20 seconds. When POST /retrain is called, the same process begins immediately.
+  \item \textbf{Training.} A model candidate is trained from scratch using the same parameters as the deployed model, on all 57{,}530 original data points plus the feedback. Both the list of countries and the list of employment categories are recreated with the minimum of 30 data points per category. Therefore, based upon feedback alone, a single country can earn its own column. Five network models are created independently in five separate processes. It typically takes approximately \retrainseconds{} seconds to complete a full retraining cycle, and the server continues to answer requests throughout the retraining cycle. Any feedback arriving during a retraining cycle is stored and waits until the next one.
+  \item \textbf{Swapping.} If a model candidate successfully passes the gate, it is saved to the registry, and the pointer is moved to the model candidate. At this time, the running server swaps the new model into memory. There is no need to reboot or restart. All prior versions remain on the disk.
+\end{itemize}
+
+\subsection{The Gate}
+Only when both of the following conditions are met does a model candidate replace the model currently being referenced by the server:
+\begin{itemize}
+  \item \textbf{Fixed Check Rows.} The $R^2$ value of the model candidate on \checkrows{} rows of the Phase~III test set cannot be more than 0.005 less than the $R^2$ value of the model being referenced by the server. These \checkrows{} rows never change and are never included in training.
+  \item \textbf{Newest Feedback.} The newest 20 percent of all feedback is excluded from the model candidate's training. On these rows, the model candidate should not be significantly worse than the model currently being referenced by the server.
+\end{itemize}
+There are two major changes from the Phase~IV Design. Both changes resulted from testing it.
+
+\emph{The second check evaluates row-by-row.} The original design required that the $R^2$ value of the model candidate on the holdout feedback was ``not lower.'' With only a few hundred rows, chance will determine whether or not this condition is satisfied: In our initial two tests, we had model candidates trained on approximately 800 actual salary values score .424 vs .441 and .411 vs .416 on 200 holdout rows and both candidates were rejected despite having average errors that differed from those produced by the model currently referenced by the server by less than 1\% (\$52.9k vs \$52.5k and \$56.0k vs \$55.9k). Rather than simply requiring that the $R^2$ value of the model candidate on the holdout rows is not lower than that of the model currently referenced by the server, we compare, for each holdout row, the squared error of the model candidate and that of the model referenced by the server. Only if the candidate's squared errors are significantly higher (i.e., the mean difference is above zero by more than two times its standard error) is the model candidate rejected.
+
+\emph{Rejected feedback is removed from consideration.} If a model candidate fails to pass either check, all feedback received since the last successful promotion is marked as quarantined and cannot be used again as input for future retraining cycles, since otherwise every later retraining would fail for the same reason. However, even though none of the feedback can be used again, the rows themselves still exist in the database for potential review purposes.
+
+For this purpose, we partitioned the entire test set of 14{,}383 rows into two groups: \checkrows{} fixed check rows which never change, and \replayrows{} ``user'' rows that contain real salaries which can be replayed back into the system as feedback. A row that has been sent as feedback will never be used to evaluate any model.
+
+\subsection{Three Kinds of Feedback}
+\begin{table}
+  \caption{One retraining after each kind of feedback, in this order. $R^2$ on the fixed check rows, mean absolute error on the held-out feedback (candidate / served model), and $z$, the mean difference of the squared errors in standard errors (negative: the candidate is better).}
+  \label{tab:scenarios}
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \input{tab_scenarios}
+\end{table}
+Too few people will report salaries during a demo to trigger a retraining, so the server has a simulator. For every simulated person it makes a prediction and then sends feedback, through the same code as the two endpoints. Table~\ref{tab:scenarios} shows one run of each kind.
+\begin{itemize}
+  \item \textbf{Real salaries.} 1{,}000 of the replay rows, with their true salaries. \replaysentence{}
+  \item \textbf{A market shift (synthetic).} 400 people report that an ``AI Agent Engineer'', a title that is not in the data, earns 40\% more than the model says. The candidate learns it: the estimate for the same senior, remote job in the United States moves from \shiftbefore{} to \shiftafter{}, while a Data Engineer with the same answers moves from \otherbefore{} to \otherafter{}. \shiftsentence{}
+  \item \textbf{Wrong Salaries (Synthetic).} Three thousand random salaries between \$10K and \$1 million. On the fixed rows, the candidate goes down from .4171 to .4058, a drop over the maximum of 0.005, therefore it is rejected. The served model remains. The 3{,}000 rows are placed in quarantine. This example also explains the purpose of having fixed rows for the gate. The held-out feedback is bad as well, and the candidate looks better on wrong salaries. Therefore only the first check prevents this.
+\end{itemize}

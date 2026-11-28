@@ -1,0 +1,22 @@
+\section{Testing}
+\label{sec:tests}
+The Phase~IV report had originally planned for testing based upon three different scenarios. These three scenarios were automatically tested as part of tests/test\_service.py (\ntests{} total checks, all passed). Testing was performed against a duplicate of the initial model version, thus preventing interference with the real registry and feedback.
+\begin{itemize}
+  \item \textbf{Identical Encoding.} Requests and training samples produce identical vector representations. The stored networks reproduce their recorded test score when loaded by the server.
+  \item \textbf{API Testing.} All endpoints available via API utilizing valid and invalid requests. Examples of invalid requests include unknown country requests, unknown level requests, title entries that are too short, too long or not text, missing fields, salary feedback less than \$10K, feedback requests for predictions that do not exist and duplicate feedback submission attempts. Oddly formatted titles (e.g., all lower-case entry, typos, ``Chef'', random characters, Arabic text, etc.) receive responses, along with a warning note when the provided title does not match closely with any of those present in the database.
+  \item \textbf{Retraining.} A model is trained with 600 real held-out salaries submitted via /predict and /feedback, resulting in a new model being promoted. The same process with 3{,}000 incorrect submissions creates a rejected candidate along with a quarantined set of those submissions and leaves the currently served model intact.
+\end{itemize}
+
+\section{Limitations}
+\begin{itemize}
+  \item The model is the one of Phase~IV with the same limit: the seven job attributes explain about 42\% of the variance of log salary, and salaries above \$200k are rarely called High. The range and the class chances are shown for this reason.
+  \item The gate limits the damage of wrong feedback to 0.005 in $R^2$ per retraining; it does not detect a small number of wrong rows. Feedback is anonymous, so one person can send many rows.
+  \item Feedback is recorded under the newest year of the data. When a new year of salaries is added, the year scale has to be extended by hand.
+  \item The market shift and the wrong salaries of Section~\ref{sec:learn} are simulated, and are labelled as such in the client.
+\end{itemize}
+
+\section{Conclusion}
+The Phase~IV Model is now running as an application. A Grid Search was conducted using \gridcombos{} unique combinations of 5 settings that addressed the feedback from Phase~IV. The ``best'' set of settings (ReLU activation function, 2 hidden layers containing 256 \& 128 units respectively, Learning Rate = .001, Weight Decay = .00001, Dropout = .3) yields 0.422 compared to 0.419 for the Phase~IV Design. The Application then uses these settings to train on data. Data preparation and conversion of six input fields into \ncols{} numerical inputs is accomplished by utilizing the exact same code used to prepare the training data. Each response is returned in approximately \predictms{} milliseconds including salary information, a range of possible salaries, estimated class probabilities, and an estimate of how much each answer affects the final salary estimation. All reported salaries are stored within the database. Retrain cycles occur on a schedule and take approximately 15 to 18 seconds, and the application will replace the current model only after the new model has passed a gate. The gate promoted models trained using both actual and shifted salary values and rejected one model trained on incorrect salary values. Both a Web Client and a Console Client utilize the Service through the same API.
+
+\section*{AI Usage Disclosure}
+Claude has been used to assist in preparing this phase. It was used in code, preparing plots, diagrams and tables.

@@ -1,0 +1,54 @@
+\newcommand{\gridcombos}{360}
+\newcommand{\gridfits}{1{,}800}
+\newcommand{\confirmfits}{225}
+\newcommand{\gridbestcv}{0.418}
+\newcommand{\gridpfourcv}{0.415}
+\newcommand{\gridpfourrank}{96}
+\newcommand{\gridbetter}{95}
+\newcommand{\gridworst}{0.393}
+\newcommand{\gridtopspread}{0.001}
+\newcommand{\gridbestdesc}{ReLU, one layer of 128 units, learning rate 0.001, weight decay 0.00001, dropout 0.3}
+\newcommand{\confbestdesc}{ReLU, two layers of 256 and 128 units, learning rate 0.001, weight decay 0.00001, dropout 0.3}
+\newcommand{\confbestens}{0.422}
+\newcommand{\confbestsingle}{0.417}
+\newcommand{\pfourens}{0.419}
+\newcommand{\pfoursingle}{0.416}
+\newcommand{\confgain}{+0.0025}
+\newcommand{\foldswon}{5}
+\newcommand{\chosendesc}{ReLU, two layers of 256 and 128 units, learning rate 0.001, weight decay 0.00001, dropout 0.3}
+\newcommand{\spreadact}{0.014}
+\newcommand{\spreadhid}{0.002}
+\newcommand{\spreadlr}{0.002}
+\newcommand{\spreadwd}{0.010}
+\newcommand{\spreaddo}{0.007}
+\newcommand{\relumedian}{0.415}
+\newcommand{\tanhmedian}{0.401}
+\newcommand{\wdhighmedian}{0.403}
+\newcommand{\wdrestmedian}{0.411}
+\newcommand{\toptwentyrelu}{20}
+\newcommand{\toptwentydrop}{20}
+\newcommand{\toptwentywide}{18}
+\newcommand{\ncols}{427}
+\newcommand{\knowntitles}{411}
+\newcommand{\testr}{0.421}
+\newcommand{\testrmse}{\$66.1k}
+\newcommand{\checkr}{0.4158}
+\newcommand{\weights}{142{,}593}
+\newcommand{\checkrows}{11{,}506}
+\newcommand{\replayrows}{2{,}877}
+\newcommand{\predictms}{17}
+\newcommand{\whatifms}{2}
+\newcommand{\retrainseconds}{15 to 18}
+\newcommand{\ntests}{23}
+\newcommand{\shiftbefore}{\$156{,}000}
+\newcommand{\shiftafter}{\$190{,}000}
+\newcommand{\otherbefore}{\$155{,}000}
+\newcommand{\otherafter}{\$154{,}000}
+\newcommand{\designrule}{in our first two tests, candidates trained on about 800 real salaries scored 0.424 against 0.441 and 0.411 against 0.416 on 200 held-out rows and were both refused, although their mean errors were within 1\% of the served model's (\$52.9k against \$52.5k, and \$56.0k against \$55.9k).}
+\newcommand{\replaysentence}{The candidate matches the served model on both checks (0.4165 against 0.4158 on the fixed rows) and is promoted. The estimates barely move: a senior, remote AI Agent Engineer in the United States goes from \$158{,}000 to \$156{,}000.}
+\newcommand{\shiftsentence}{The move is smaller than the reported 40\% because only 120 of the 400 reports were used for training: the newest 20\% of all feedback (280 rows) is held out for the gate. On the held-out reports its mean error is \$36{,}304 against \$60{,}347, the fixed rows are unchanged, and it is promoted.}
+\newcommand{\poisonsentence}{The candidate drops from 0.4171 to 0.4058 on the fixed rows, more than the allowed 0.005, so it is rejected, the served model stays and the 3{,}000 rows are quarantined.}
+\newcommand{\gridconclusion}{the best combination (ReLU, two layers of 256 and 128 units, learning rate 0.001, weight decay 0.00001, dropout 0.3) reaches 0.422 against 0.419 for the Phase~IV design, and the service trains with it.}
+\newcommand{\griddecision}{The best confirmed combination (ReLU, two layers of 256 and 128 units, learning rate 0.001, weight decay 0.00001, dropout 0.3) reaches 0.422 as an average of five networks, against 0.419 for the Phase~IV design, and is ahead on all 5 folds. The gain of 0.0025 is larger than the spread between random starts (0.001 in Phase~IV), so the service trains with these settings. Trained on all training rows and scored once on the test set, the model reaches an $R^2$ of 0.4214 (RMSE \$66.1k); the Phase~IV design reached 0.4207 (\$66.2k). The joint search therefore did find a better model, as the feedback expected. The gain is small, and smaller on the test set than in cross-validation, because both models are close to what the seven attributes can explain.}
+\newcommand{\abstractscore}{With the Phase~IV settings the service reproduces the Phase~IV test score ($R^2$ 0.4207); with the settings chosen by the grid it reaches 0.4214}
+\newcommand{\examplesentence}{Trained with the Phase~IV settings, the service reproduced that report exactly: an $R^2$ of 0.4207 on the 14{,}383 test rows, and for its example request (a senior, full-time, hybrid ML engineer at a medium company in Egypt) the same reply, \$67{,}000 with a range of \$51{,}000 to \$87{,}000. With the settings of Section~\ref{sec:grid} the same request returns \$53{,}000; Egypt has only 30 training rows, so its estimate depends strongly on the settings.}

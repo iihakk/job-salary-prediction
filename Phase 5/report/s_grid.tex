@@ -1,0 +1,35 @@
+\section{Response to the Phase IV Feedback: Joint Grid Search}
+\label{sec:grid}
+During Phase~IV we began with one network, then systematically adjusted one parameter at a time: First, the hidden layer size, next, the type of activation function, then weight decay, followed by dropout, learning rate etc. Thereby we could not find any setting that only provides benefits when combined with another setting. Based on this feedback, we jointly searched the most important settings.
+
+\subsection{Setup}
+\begin{itemize}
+  \item \textbf{Grid.} Every combination of five key settings: Activation Function (ReLU or tanh), Hidden Layers (64, 128, 256, 512 and two layers of 256 and 128 units), Learning Rate (0.0005, 0.001, 0.003), Weight Decay (0, 0.00001, 0.0001, 0.001), Dropout (0, 0.15, 0.3). This produced $2 \times 5 \times 3 \times 4 \times 3 = \gridcombos{}$ combinations.
+  \item \textbf{Fixed.} Title Embedding Inputs, Squared Error on Log Salary, Adam with Batches of 256, Early Stopping. These factors were decided by clear margins in Phase~IV.
+  \item \textbf{Protocol.} Same as in Phases~III \&~IV: Five Fold Cross Validation on Training Rows (57{,}530) across same folds; $R^2$ on Log Salary as Scoring Metric; Test Set Not Used.
+  \item \textbf{Two Stages.} In Stage~1 all combinations were trained once per fold (\gridfits{} Fits). In Stage~2 the top eight combinations and the original Phase~IV Design were trained again with five random starts per fold (\confirmfits{} Fits). These nine are scored in accordance with how they will be deployed; i.e., Average of Five Networks.
+\end{itemize}
+
+\subsection{Results}
+\begin{figure*}
+  \centering
+  \includegraphics[width=\linewidth]{fig_grid.pdf}
+  \caption{Stage~1 of the joint grid search. Each dot is one of the \gridcombos{} combinations, drawn once in every panel at the value it has for that setting. The lines are medians.}
+  \label{fig:grid}
+\end{figure*}
+\begin{table}
+  \caption{Stage~2: 5-fold CV $R^2$ of the best eight combinations and of the Phase~IV design ($^{\dagger}$), as one network (mean of three starts) and as the average of five networks.}
+  \label{tab:grid}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \input{tab_grid}
+\end{table}
+Figure~\ref{fig:grid} displays Stage~1, and Table~\ref{tab:grid} displays Stage~2.
+\begin{itemize}
+  \item \textbf{The Phase~IV configuration does not represent the best configuration.} For Stage~1, this configuration had a score of .415 and ranked \#\gridpfourrank{} among \gridcombos{} configurations. The best configuration produced a score of .418 (ReLU, one hidden layer with 128 units, learning rate = .001, weight decay = .00001, dropout = .3).
+  \item \textbf{Dropout aids in performance improvement, but only when used in conjunction with other parameters.} In Phase~IV, dropout was tested independently, applied to the base network, and provided no increase in performance on the embedding inputs. Therefore, dropout was left out of the design. Of the twenty most effective configurations in the grid, all twenty utilized dropout, and eighteen of those included at least one layer with 256 or more units. A larger network using dropout along with a lower learning rate is an example of a configuration that would not have been evaluated using the one-at-a-time search method.
+  \item \textbf{There are two parameters that affect performance independent of other parameters.} The highest value of weight decay (.001) resulted in a median score of .403 compared to .411 for the remaining three values. The median score of tanh networks was .401 while the median score of ReLU networks was .415. All twenty of the twenty most effective configurations were also ReLU networks.
+  \item \textbf{The difference between the top performing configurations is very small.} The top twenty configurations lie within .001 of one another, which is why Stage~2 repeats the top eight configurations with additional random starts.
+\end{itemize}
+
+\emph{Conclusion.} The top confirmed configuration (ReLU, two layers of 256 and 128 units, learning rate = .001, weight decay = .00001, dropout = .3) averaged across five networks produces an $R^2$ of .422 as opposed to the Phase~IV design's $R^2$ of .419 and achieved a higher $R^2$ than the Phase~IV design on each of the five folds. The .0025 gain over the Phase~IV design is greater than the variability of the results due to multiple random restarts (.001 for Phase~IV), thus the service will train using these parameter settings. Upon completion of training on all training rows and scoring once on the test data set, the model achieves an $R^2$ of .4214 (RMSE = \$66.1K); while the Phase~IV design achieved an $R^2$ of .4207 (RMSE = \$66.2K). Therefore, the combined search has identified a model superior to that developed via Phase~IV, as was anticipated based upon feedback. However, the amount of gain is minimal, and smaller in terms of test data than in cross validation because both models are near optimal given what the seven attributes can explain.

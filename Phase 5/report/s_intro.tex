@@ -1,0 +1,7 @@
+\section{Introduction}
+This project predicts the yearly salary of AI and Data Jobs from seven job attributes of the aijobs.net salary data~\cite{foorilla2026salaries}\footnote{\url{https://github.com/foorilla/ai-jobs-net-salaries}}, as a regression on the logarithm of the salary. Phase~II's four salary classes (edges at \$100k, \$150k and \$200k) are then determined based upon the estimates made. Phase~IV designed the final model (an average of five ReLU networks that take the job title as a text embedding) along with a client/server application around it. Both of these items are implemented during this Phase.
+
+The deliverables include: Source Code for Model Service and for Two Client Applications; Video Demo; and this Report. The Report provides an overview of the implementation choices (Section~\ref{sec:impl}); Overview of Preprocessing Components and API (Section~\ref{sec:impl}); Retraining Method (Section~\ref{sec:learn}); Clients (Section~\ref{sec:clients}); Tests (Section~\ref{sec:tests}).
+
+\subsection{Phase IV Feedback}
+Following the feedback received on Phase~IV, which noted that our hyperparameter search changed one variable at a time, we conducted a joint search of the parameters via grid search to achieve better results than changing one parameter at a time. We document our findings in Section~\ref{sec:grid}, and we train our service with the parameters found.

@@ -1,0 +1,16 @@
+\section{Client Applications}
+\label{sec:clients}
+\begin{figure*}
+  \centering
+  \includegraphics[height=0.345\linewidth]{fig_web_result.png}\hfill
+  \includegraphics[height=0.345\linewidth]{fig_web_lab.png}
+  \caption{The web client. Left: the result for a typed title, with the range on the class scale, the chance of each class, the effect of each answer and the closest known titles. Right: the model panel after a retraining on a simulated market shift was promoted.}
+  \label{fig:web}
+\end{figure*}
+Both of these clients communicate with the service only through the API as defined in Table~\ref{tab:api}. They create their lists by using GET /options. Therefore if a new country is added or a level is renamed, no changes have to occur within either of the clients.
+
+\emph{Web Client.} The web client's page is illustrated in Figure~\ref{fig:web}. There is only one form: a text input box for entering the job title and any text can be entered into this. The other five answers are selected with buttons and a country list. Upon completion of the first estimate, changing an answer sends another request, so the number follows the form. Once completed, a summary is produced showing the estimated salary, the range drawn on the scale of the four classes, the likelihood of each class, the impact of each answer on the estimate, and the closest known titles along with any notes. The what-if panel displays the same job for every country, experience level, work mode, company size, or employment type. Each time you click a bar in the panel the form will be updated to represent that particular selection. Below the results section of the page there is a section to enter your actual salary. Instead of manually completing the form, users may paste a job ad and the form will complete itself via POST /parse.
+
+Below this is a display of the model itself. The page listens to GET /events (or, behind a proxy that holds streams back, asks GET /events/poll to retrieve the same events), which in turn updates its displays of the feedback count, the validation loss of the five networks during a retraining, both checks of the gate and how they compare numerically, whether or not the candidate was promoted, and finally an estimate of the job in the form prior to a promotion and after. The ``Simulator'' buttons and ``Retrain Now'' button require an administrator token.
+
+\emph{Console Client.} Similar to the web client, the console client asks each of the six questions to the user in a terminal environment. Once the questions are answered, the estimate is displayed, followed by the estimated salary range, the estimated probability of each class as text representations of bars, the effects of each answer on the estimate and the closest known titles. Finally, a prompt is presented asking for the actual salary. It utilizes only modules native to Python and provides an additional three commands beyond providing estimates: health, versions and retrain.

@@ -1,0 +1,76 @@
+\section{Implementation Overview}
+\label{sec:impl}
+\begin{figure*}
+  \centering
+  \input{fig_architecture}
+  \caption{The system as built. The clients only build requests and show replies. The numbers are the steps of a prediction (1 to 6), of feedback (7 to 8) and of a retraining (9 to 12).}
+  \label{fig:arch}
+\end{figure*}
+Figure~\ref{fig:arch} illustrates how the system works. Following the Phase~IV design, it utilizes a single Python service to hold the trained model and expose it to clients via a REST API~\cite{fielding2000architectural}. Clients do not include any model code or any encoding. Each item listed in Table~\ref{tab:files} includes information about a component part and the technology associated with it.
+
+\begin{table}
+  \caption{Components and implementation choices.}
+  \label{tab:files}
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.27\linewidth}>{\raggedright\arraybackslash}p{0.68\linewidth}@{}}
+    \toprule
+    Part (file) & Choice and reason \\
+    \midrule
+    API (server/app.py) & FastAPI~\cite{ramirez2018fastapi}: request checking from typed models, and an interactive reference page at /docs \\
+    Preprocessing (salary/features.py, embed.py) & One module used by training and by requests, so the two cannot differ \\
+    Networks (salary/net.py, train.py) & PyTorch~\cite{paszke2019pytorch}; the five networks train in five processes \\
+    Model version (salary/model.py) & Networks, encoding, held-out errors and known titles saved together \\
+    Registry (salary/registry.py) & A folder per version and one pointer file; rollback is one pointer change \\
+    Store (salary/store.py) & SQLite: predictions, feedback and retraining runs in one file, no database server \\
+    Web client (clients/web) & Plain HTML, CSS and JavaScript, no build step \\
+    Console client & Python standard library only \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Preprocessing Components}
+\label{sec:prep}
+The client sends a request containing six items. The server converts them into \ncols{} numbers for the model in four stages.
+\begin{itemize}
+  \item \textbf{Validating.} The Title must be between 2 and 80 characters long and include a letter. All other five items must be one of the options returned by GET /options. If there are any invalid entries then a 422 response will be sent back to the client listing all incorrect items and their valid alternatives.
+  \item \textbf{Field Names to Field Codes.} ``Senior'' is translated to ``SE'', ``Egypt'' is translated to ``EG'', ``Hybrid'' is translated to ``50'', etc., which correspond to the codes used in our dataset. Since we do not need a specific year (we take the latest year from training rows), none is requested.
+  \item \textbf{Converting Fields into One-Hot Columns.} ``Experience Level'', ``Employment Type'', ``Country'', ``Work Mode'', and ``Company Size'' result in a total of 42 one-hot columns plus one column for Year (scaled). A country or employment type has its own one-hot column if it occurs at least 30 times in the training rows; otherwise it shares an ``Other'' column, and a note in the reply states this.
+  \item \textbf{Embedding the title.} Title text is run through the pre-trained all-MiniLM-L6-v2 model~\cite{reimers2019sentence} and is converted into 384 numbers. Vectors of the \knowntitles{} titles of the training rows are saved; any other text is run through the model when it first occurs (takes about 5~ms), and then the vectors are remembered.
+\end{itemize}
+The same functions create the training matrix, which is the main advantage of using a single module. It was tested in two ways. The matrix produced by the module for the 57{,}530 training rows is identical to the matrix used in Phase~IV, down to every single value. For 300 testing rows, the vector created for a query is equal to the vector given to that row during training (the first of the tests in Section~\ref{sec:tests}).
+
+\subsection{API}
+\begin{table}
+  \caption{API endpoints. All bodies are JSON. $^{*}$ needs the admin token.}
+  \label{tab:api}
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{@{}p{0.27\linewidth}>{\raggedright\arraybackslash}p{0.68\linewidth}@{}}
+    \toprule
+    Endpoint & Purpose \\
+    \midrule
+    GET /options & The lists for the form, so no list is written into a client \\
+    POST /predict & The six fields in. Out: salary, range, class, chance of each class, closest known titles, the effect of each field, notes, model version and a prediction id \\
+    POST /feedback & A prediction id and the actual salary. Stored as a new labelled row \\
+    GET /health & Served version, its scores, feedback counts, time of the next check \\
+    POST /retrain$^{*}$ & Starts a retraining now \\
+    \midrule
+    POST /whatif & The same job with every value of one field \\
+    POST /parse & A pasted job post in, the six fields out \\
+    GET /versions & Every model version with its gate result \\
+    GET /events & Live stream of feedback counts, training progress and gate decisions \\
+    POST /demo/\ldots$^{*}$ & Feedback simulator and reset, for the demo \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+Table~\ref{tab:api} lists the endpoints. The first five are those specified in the Phase~IV architecture; the final five were included for client access and use in the demo. When trained with the same parameters as Phase~IV, the service produced the exact same results as that report: an $R^2$ of 0.4207 for 14{,}383 testing rows; and for its sample query (senior, full time, hybrid ML engineer at a medium size business in Egypt) it returned the exact same response (\$67{,}000 with a range of \$51{,}000 to \$87{,}000). Using the parameterization of Section~\ref{sec:grid} the same query returns \$53{,}000; because Egypt has only 30 training rows, its estimation is strongly dependent on how the parameters were set.
+
+\emph{Reply.} The estimated salary is the mean of the five networks transformed back into dollars. The ranges and probabilities of each category come from the errors made by the networks on the training rows they had held out, as defined in Phase~IV. There are three additions that are new:
+\begin{itemize}
+  \item \textbf{Impact of each field.} The reply states how far each of the six responses moved the estimate away from an average job. These are Shapley values~\cite{lundberg2017unified} on the log salary. A field that is ``not known yet'' takes the values of 64 reference jobs from the training rows. With six fields there are only 64 subsets of fields, therefore all subsets are calculated, and none are sampled; the sum of these six influences will exactly match the step from an average job to the estimate.
+  \item \textbf{What-if.} POST /whatif returns estimates for all of one field's possible values in one batch, for example the same job in each country that has its own column (i.e., there are 27 such countries).
+  \item \textbf{Job posting reader.} POST /parse takes pasted text of a job posting and returns the six fields. Five of them are obtained via keyword rules (e.g., ``5+ years'' produces Senior and ``Berlin'' produces Germany). The title is produced via embeddings: Each short phrase within the initial lines is embedded; the one most similar to a known title is selected.
+\end{itemize}
+
+\emph{Choices.} Including the explanation, a request for a prediction takes approximately \predictms{} milliseconds at the median; while a what-if over all countries takes approximately \whatifms{} milliseconds. Each prediction is stored with an ID, therefore feedback may refer to it and one prediction may receive feedback only once. Requests coming from a single address are limited to 600 per minute. The service listens on the local machine. HTTPS and a container as defined in Phase~IV belong to a production environment behind a web server, and neither was set up for this phase.
