@@ -1,0 +1,56 @@
+\documentclass[sigconf]{acmart}
+
+\settopmatter{printacmref=false}
+\setcopyright{none}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+\acmConference[ML Course Project]{Phase IV}{2026}{AUC}
+
+\graphicspath{{../figures/}}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xurl}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,calc,shapes.geometric,backgrounds}
+\setlength{\emergencystretch}{2em}
+\setlength{\textfloatsep}{9pt plus 2pt minus 2pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{9pt plus 2pt minus 2pt}
+
+% numbers taken from the result files (written by src/tables.py)
+\input{numbers}
+
+\begin{document}
+
+\title{Job Salary Prediction, Phase IV: Model and Application Design}
+
+\author{Abdulaziz Al-Haidary}
+\affiliation{%
+  \institution{School of Sciences and Engineering, The American University in Cairo}
+  \city{Cairo}
+  \country{Egypt}}
+\email{iihak@aucegypt.edu}
+
+\author{Wahiba Elhimer}
+\affiliation{%
+  \institution{School of Sciences and Engineering, The American University in Cairo}
+  \city{Cairo}
+  \country{Egypt}}
+\email{wahiba@aucegypt.edu}
+
+\begin{abstract}
+\input{abstract}
+\end{abstract}
+
+\maketitle
+
+\input{s_intro}
+\input{s_study}
+\input{s_choice}
+\input{s_model}
+\input{s_app}
+\input{s_end}
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references}
+
+\end{document}

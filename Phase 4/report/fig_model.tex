@@ -1,0 +1,40 @@
+% Model architecture (one column)
+\begin{tikzpicture}[font=\scriptsize, >={Stealth[length=4pt]},
+  box/.style={draw, rounded corners=1.5pt, fill=white, align=center, inner sep=2.5pt, minimum height=6.5mm},
+  src/.style={draw, fill=black!5, rounded corners=1.5pt, align=center, inner sep=2.5pt, minimum height=6.5mm},
+  seg/.style={draw, fill=white, minimum height=5mm, inner sep=1pt, align=center},
+  arr/.style={->, line width=0.5pt}]
+% what the user gives
+\node[src, text width=25mm] (title) at (-2.15, 0) {job title\\(free text)};
+\node[src, text width=31mm] (cats) at (2.0, 0) {experience, employment type,\\country, work mode, company size};
+% encoders
+\node[box, text width=25mm] (emb) at (-2.15, -1.25) {text embedding model\\(pretrained, not trained by us)};
+\node[box, text width=31mm] (onehot) at (2.0, -1.25) {one-hot codes\\plus the year scaled to 0 to 1};
+\draw[arr] (title) -- (emb);
+\draw[arr] (cats) -- (onehot);
+% input vector
+\node[seg, minimum width=43mm, anchor=east] (xe) at (0.72, -2.55) {\embdim{} title values};
+\node[seg, minimum width=26mm, anchor=west] (xo) at (0.72, -2.55) {\otherdim{} other values};
+\draw[arr] (emb.south) -- (emb.south |- xe.north);
+\draw[arr] (onehot.south) -- (onehot.south |- xo.north);
+\node[anchor=north west, inner sep=1pt, font=\scriptsize\itshape] at ([yshift=-1.5pt]xe.south west) {input: \inputdim{} numbers};
+% network (stack of five)
+\foreach \k in {4,3,2,1} {
+  \draw[fill=white, rounded corners=1.5pt] (-2.75+0.09*\k, -3.45-0.09*\k) rectangle (2.75+0.09*\k, -5.75-0.09*\k);
+}
+\draw[fill=white, rounded corners=1.5pt] (-2.75, -3.45) rectangle (2.75, -5.75);
+\node[box, text width=47mm, fill=black!5] (hid) at (0, -4.05) {hidden layer: \hiddenunits{} units, ReLU};
+\node[box, text width=47mm, fill=black!5] (out) at (0, -5.15) {output: 1 linear unit};
+\draw[arr] (hid) -- (out);
+\draw[arr] (0, -2.8) -- (0, -3.45);
+\node[anchor=west, font=\scriptsize\itshape, align=left] at (3.15, -4.6) {\numnets{} networks,\\different\\random starts};
+% outputs
+\node[box, text width=58mm] (avg) at (0, -6.75) {average of the \numnets{} outputs $=$ predicted log salary};
+\draw[arr] (0.18, -6.11) -- (0.18, -6.42);
+\node[box, text width=17mm] (usd) at (-2.3, -7.75) {salary in dollars};
+\node[box, text width=17mm] (rng) at (0, -7.75) {likely range};
+\node[box, text width=17mm] (cls) at (2.3, -7.75) {class and chances};
+\draw[arr] (avg.south -| usd) -- (usd);
+\draw[arr] (avg.south -| rng) -- (rng);
+\draw[arr] (avg.south -| cls) -- (cls);
+\end{tikzpicture}

@@ -1,0 +1,21 @@
+\section{Plan for Phase V}
+\label{sec:plan}
+The training script is built first. Next: the server-side application with the console client. After that: the web page. Last: the store for feedback records and the retrain job. Three tests determine whether the design was implemented correctly:
+\begin{itemize}
+  \item \textbf{Test 1: same encoding.} The server-side application must produce input vectors identical to those that the training-side application produced from the same 14{,}383 test rows, and it must reproduce the test $R^2$ score of 0.421.
+  \item \textbf{Test 2: API.} Each endpoint is tested with both valid and invalid request types, including unknown countries and odd titles.
+  \item \textbf{Test 3: retrain.} Held-out rows are submitted via /feedback. Good candidate models should be promoted, and candidates trained using erroneous salaries must fail.
+\end{itemize}
+The main risk is that a low number of users will enter salary information during the demo; therefore we will replay held-out rows as feedback to demonstrate the loop functionality.
+
+\section{Conclusion}
+In the feedback on Phase~III, there was an additional question as to whether a neural net could outperform the Random Forest. In total, after fitting 1{,}605 times over 97 different configurations of the network, the response was `yes', but by a very small margin. A ReLU-based neural net performs better than the forest on each fold when using the same input data, and the model we designed has a cross-validation R-squared (CV $R^2$) value of .419 and a test $R^2$ value of .421, while the Random Forest model had values of .406 and .408.
+
+The two parameters that seemed to have the greatest impact were the choice of loss function and weight decay. The choice of activation function appeared to affect the performance only in terms of thousandths of a unit, and the number of layers or units within the network did not appear to be important.
+
+The model we will build trains 5 different networks based upon the same architecture (i.e., a single hidden layer containing 256 ReLU units) and averages them, where training occurs via squared error applied to the log form of the salary, and it utilizes a pre-trained text vectorization technique for reading the typed job title.
+
+The application designed around this model is a client-server type system. The client sends a request for a salary, with the job title and five other choices. The server then responds back to the client with a salary estimate, along with a suggested range and a salary class. The actual salaries that users send back are collected as feedback to improve the model. Behind the scenes, the server retrains periodically and maintains a ``gate'' to ensure that the model being served to clients continues to be the best performing version of the model.
+
+\section*{AI Usage Disclosure}
+Claude has been used to assist in preparing this phase. It was used in code, preparing plots, diagrams and tables.

@@ -1,0 +1,27 @@
+% Human interaction flow (one column)
+\begin{tikzpicture}[font=\scriptsize, >={Stealth[length=4pt]},
+  head/.style={draw, rounded corners=1.5pt, fill=black!5, minimum height=5mm, minimum width=17mm, font=\footnotesize\bfseries},
+  msg/.style={->, line width=0.5pt},
+  ret/.style={->, line width=0.5pt, dashed},
+  note/.style={draw, fill=white, align=left, inner sep=2pt, text width=21mm},
+  lab/.style={above, inner sep=1.5pt, align=center}]
+\def\xu{0} \def\xc{3.05} \def\xs{6.7}
+\node[head] (u) at (\xu, 0) {User};
+\node[head] (c) at (\xc, 0) {Client};
+\node[head] (s) at (\xs, 0) {Server};
+\foreach \x in {\xu,\xc,\xs} \draw[densely dotted] (\x,-0.27) -- (\x,-8.0);
+
+\draw[msg] (\xu,-0.75) -- node[lab] {opens the page} (\xc,-0.75);
+\draw[msg] (\xc,-1.2) -- node[lab] {GET /options} (\xs,-1.2);
+\draw[ret] (\xs,-1.65) -- node[lab] {lists for the drop-downs} (\xc,-1.65);
+\draw[msg] (\xu,-2.4) -- node[lab] {types the job title,\\picks five options} (\xc,-2.4);
+\draw[msg] (\xc,-2.85) -- node[lab] {POST /predict} (\xs,-2.85);
+\node[note, anchor=north east] (work) at (\xs+0.75,-2.98) {check the input\\encode the features\\run the model\\salary, range, class};
+\draw[ret] (\xs,-4.6) -- node[lab] {prediction (JSON)} (\xc,-4.6);
+\draw[ret] (\xc,-5.3) -- node[lab] {salary, range, class,\\closest known titles} (\xu,-5.3);
+\draw[msg] (\xu,-6.05) -- node[lab] {optional: enters the\\actual salary} (\xc,-6.05);
+\draw[msg] (\xc,-6.5) -- node[lab] {POST /feedback} (\xs,-6.5);
+\node[note, anchor=north east, text width=21mm] (save) at (\xs+0.75,-6.63) {check and store the\\new labelled row};
+\draw[ret] (\xs,-7.55) -- node[lab] {saved} (\xc,-7.55);
+\draw[ret] (\xc,-7.95) -- node[lab] {thank-you message} (\xu,-7.95);
+\end{tikzpicture}

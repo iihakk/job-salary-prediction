@@ -1,0 +1,81 @@
+\section{Phase IV: Model Design}
+\label{sec:model}
+\begin{figure}
+  \centering
+  \input{fig_model}
+  \caption{The designed model. The title embedding model is used as it is, and only the \numnets{} small networks are trained.}
+  \label{fig:model}
+\end{figure}
+In Figure~\ref{fig:model}, we display the model that we chose. All of our choices for designing this model, along with the evidence for those choices, can be found in Table~\ref{tab:design}.
+
+\begin{table}
+  \caption{Design summary.}
+  \label{tab:design}
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.2\linewidth}>{\raggedright\arraybackslash}p{0.33\linewidth}>{\raggedright\arraybackslash}p{0.41\linewidth}@{}}
+    \toprule
+    Part & Choice & Why \\
+    \midrule
+    Title input & text embedding, 384 values & CV $R^2$ $+0.004$; unseen titles \unseennetonehot{} $\to$ \unseennetemb{} \\
+    Other inputs & one-hot, year scaled & as in Phase~III \\
+    Feature weights & none; all rows equal & rescaling and recency weights gave no gain \\
+    Hidden layers & one, \hiddenunits{} ReLU units & best activation; more layers gave no gain \\
+    Target & log salary, standardised & salaries are skewed; errors become relative \\
+    Loss & squared error & best $R^2$; suits the salary pairs \\
+    Regularisation & weight decay 0.0001, early stopping & dropout and stronger decay gave no gain \\
+    Optimiser & Adam, batches of 256 & same score as SGD in fewer passes \\
+    Random starts & average of \numnets{} networks & CV $R^2$ $+$\ensgain{}; stable across seeds \\
+    Range & fixed factors around the estimate & learned ranges were no better \\
+    Class & class of the estimate, with the chance of each class & half the large errors of the most likely class \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Inputs}
+\label{sec:inputs}
+We include all seven features selected during Phase~II and change the form of one of those features.
+\begin{itemize}
+  \item \textbf{Job Title (384 values).} Instead of being one-hot encoded like before (i.e., 132 one-hot encoded columns for titles), we pass the typed title text through the pre-trained all-MiniLM-L6-v2 sentence embedding model~\cite{reimers2019sentence}. As previously stated, this model is not trained by us. Not only did this produce a better score than before, it also allows for handling of titles that were never seen during training. Most importantly though, our application no longer requires a predetermined list of titles. When we recalculated the vector representations for the 420 titles that we currently store, we received vectors that match our stored representations to six decimal places, so the server can generate embeddings for new text input exactly as they were generated when training our models.
+  \item \textbf{Experience Level, Employment Type, Country, Work Mode and Company Size (42 columns).} Like before, these five categories are represented as one-hot encoded variables. Any category that contains fewer than 30 rows of training data will utilize the ``Other'' column. Additionally, if a value that had zero training rows suddenly appears in a request, then it will also be replaced by the ``Other'' column.
+  \item \textbf{Year (1 column).} There is only one column representing the year. The year is scaled between 0 and 1 based on the years contained within our training data. For a request, the server will utilize the newest year present in our training data, because our network should not predict outside of its knowledge base and the median salary has remained relatively unchanged since 2023.
+\end{itemize}
+This gives 427 inputs.
+
+\subsection{Architecture}
+The network has one hidden layer of \hiddenunits{} ReLU units and one linear output unit, about \ensparamsk{}k weights. On these inputs two layers scored \twolayeremb{}, against \onelayeremb{} for one layer of 256 units and \smallemb{} for one layer of 64, so one layer is enough.
+
+\subsection{Target and Loss Function}
+\label{sec:loss}
+The target is the natural log of the salary in US dollars, standardised with the mean and standard deviation of the training rows, and the loss is the squared error on it. Besides the experiments (Table~\ref{tab:study}), two properties of the data support this choice.
+\begin{itemize}
+  \item \textbf{Relative errors.} Salaries are skewed, from \$15k to \$800k. On the log scale an error of 10\% costs the same for a \$60k job and for a \$300k job, so a few very high salaries do not dominate the training.
+  \item \textbf{The salary pairs.} About 83\% of our rows are the two ends of one salary range, with identical features. The squared error is smallest at the mean of the targets that share the same inputs, which for a pair is the geometric midpoint of the range, the natural single answer for a range. The absolute error is the same anywhere between the two ends, so it gives the network no reason to prefer the middle. This is why we keep both rows of a pair and do not merge them.
+\end{itemize}
+
+\subsection{Feature Weighting}
+\label{sec:weights}
+We used no manual weighting. The first layer of the network learns one weight per input feature, so changing the weights by hand will mostly start training somewhere else. We tried two possible weightings (see Section~\ref{sec:inputexp}). First, we rescaled the very low values in the embeddings (about .05 each) to be unit variance. That lowered the score (.405 instead of .416). Second, weighting the newest year more heavily didn't improve the predictions for that year. Therefore, each input keeps its original scale, and each row, including those that are added based on feedback later in time, gets a weight of 1.
+
+\subsection{Training}
+\label{sec:training}
+Each network is trained using the Adam optimization algorithm (mini-batch size of 256; learning rate = 0.001; weight decay = 0.0001) until early stopping occurs. Ten percent of the training rows are withheld, and training ends when the loss on these withheld rows has not improved for ten passes. The weights from the best pass are the ones that are saved. Training of a network typically requires approximately forty-one passes.
+
+To remove the dependence on the random starting weights, we train the same network architecture with five different seeds and then take an average of the output estimates~\cite{hansen1990neural}. Cross validation results show that one network produces an estimated $R^2$ of 0.415 (between 0.413 and 0.416 depending upon the seed). Using three runs results in an estimated $R^2$ of 0.418, five runs yield 0.419 and ten runs produce 0.420. Since the gain beyond five is small, we selected to use five runs. Training all five networks using one CPU core takes approximately twenty-seven seconds.
+
+\subsection{Output}
+\label{sec:output}
+The final step in producing an estimated log-salary is to find the average of the five separate output estimates produced by the five runs. The server takes this number and creates three outputs:
+\begin{itemize}
+  \item \textbf{Salary.} The estimate expressed in dollars, rounded to the nearest thousand.
+  \item \textbf{Range.} The estimate times 0.77 and 1.30. These factors represent the 25th percentile and 75th percentile of the errors made by the networks in estimating the salary of rows that were withheld from training. Thus, roughly fifty percent of similar jobs should lie within this range. On the test set the actual value is close to fifty percent as well (49.5\%).
+  \item \textbf{Class.} The class that corresponds to the estimate, using the Phase~II class edges (\$100k, \$150k and \$200k), plus a probability for each of the four possible classes. The probabilities come from the same error distribution that was described above. To obtain them we add each error to the estimate and determine how many times this produces a result in each possible class.
+\end{itemize}
+We attempted two alternative designs, but settled back on the less complex version both times. First, we allowed the networks to learn the range for themselves, with four additional outputs trained using a pinball loss function~\cite{koenker1978regression}. However, this resulted in the same degree of coverage, as well as the same average width. Second, we considered reporting the most probable class, rather than the class that corresponds to the estimate. When we did so, we increased the percentage of correct classifications among our test cases by 4.2 percentage points (from 41.1\% to 45.3\%), but at the cost of never predicting the Upper-middle class and of doubling the jobs that are misclassified by two or more classes (the percentage went from 10.5\% to 20.1\%). This is the same trade-off that led us to choose regression over classification in Phase~III. As such, we decided not to implement this as part of our final design.
+
+\subsection{Expected Performance}
+Our final design achieved an $R^2$ of .421 on the test set, a root mean squared error of \$66.2k, a median absolute error of \$34.0k, placed 41.1\% of jobs in their correct class and placed 89.5\% of jobs in either their correct class or the next closest class. When trained using data from 2020 to 2024 and tested using data from 2025, our final design achieved an $R^2$ of .399, while the forest achieved .385.
+
+In terms of classifying jobs into a particular income bracket, our model had difficulty identifying jobs in the ``High'' category. The model's recall for each class follows this pattern: Low = 50\%; Lower-middle = 45\%; Upper-middle = 57\%; High = 9\%. A single estimate lies near the middle of a job's salary range, while most job salaries above \$200,000 are found at the high end of a job's salary range. The forest model exhibited similar behavior with respect to classifying jobs in the High category: its recall for High is only .10 (Phase~III reported .67 for this metric, however this was an error).
+
+For these reasons, our application reports both the range for each job as well as an estimate of the likelihood of each class. With regard to jobs in the High category that were contained within our test set, our model provided an average likelihood for the High category of 33\%.

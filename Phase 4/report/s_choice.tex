@@ -1,0 +1,16 @@
+\section{Phase IV: Choice of Algorithm}
+\label{sec:choice}
+\begin{table}
+  \caption{The random forest against the designed network. The forest's CV rows were re-run with its Phase~III settings; its other rows come from Phase~III (one-hot titles; in brackets: test score with the embedding). Unseen titles: $R^2$ on titles held out of training. Times are for one processor core.}
+  \label{tab:choice}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \input{../tables/tab_choice.tex}
+\end{table}
+For Phase~IV, we want to find the algorithm that will match our data and application best. However, that algorithm is not always the best scorer. In our case the two agree: the Network is ahead of the Random Forest on each fold, on the test data, on the most recent year, and on unseen titles (Table~\ref{tab:choice}).
+\begin{itemize}
+  \item \textbf{For the Network.} The network uses the title embedding directly, which the free text title box of the application needs. The size of the file for the network is 2.2\,MB, while the size of the file for the Random Forest is 48\,MB. Also, one prediction using the network takes 0.1\,ms, while it takes 7\,ms to make one prediction using the Random Forest. Since Phase~IV requires us to design the loss function, the inputs and the outputs of the model, it also matters that all of these can be changed directly in a network.
+  \item \textbf{Against the Network.} One network moves between 0.414 and 0.420 in test $R^2$ with the different seeds, while the random forest moves by 0.0005. Taking the average of five separate networks narrows this range down to between 0.419 and 0.421. A network also has more settings that could be adjusted incorrectly than a random forest, as the sigmoid example above showed, and there are no feature importance rankings available.
+  \item \textbf{Equal.} Each model can be trained in less than 30 seconds, and each model would require the same title-embedding model on the server (approximately 91\,MB and around 5\,ms per request).
+\end{itemize}
+Therefore, we will continue with the \textbf{neural network}. Using Occam's Razor: we know that a random forest is simpler to train than a network. However, using the random forest means we would have the larger model (each network has 109{,}825 weights vs.\ 330{,}189 leaves for the random forest), and the forest is not tied with the network, since it loses on every fold. Therefore, simplicity does not decide against us choosing the network.

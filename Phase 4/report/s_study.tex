@@ -1,0 +1,58 @@
+\section{Response to the Phase III Feedback: Neural Network Experiments}
+\label{sec:study}
+\subsection{Setup}
+The Phase~III protocol was kept, such that every new score is comparable with the Phase~III scores. All training data consisted of the same fifty-seven thousand five hundred thirty rows of data with 175 one-hot encoded columns. The same five cross-validation (CV) folds were utilized, along with $R^2$ values on log-salary as the primary scoring metric, and RMSE and MAE in dollars as secondary metrics.
+
+None of the fourteen thousand three hundred eighty-three rows available for testing purposes was used in the selection of any model or setting during this study. All rows in the test data set were used once, to evaluate the performance of the final model design.
+
+Each time a neural network is trained, it relies on initial random weights, and the seed used during Phase~III turned out to be the worst among sixteen alternatives. As such, each setting was trained multiple times, utilizing three different seeds per CV fold. Thus, reported results represent the average of 15 fits. Such averages vary slightly depending upon which set of seeds is used, typically by about 0.001. Smaller differences than this were therefore interpreted as indicating that no real difference existed.
+
+Neural networks were written in PyTorch~\cite{paszke2019pytorch}, as PyTorch provides support for arbitrary loss functions whereas the Scikit-Learn network supports only the squared error. Except when another setting was being varied, each neural network utilizes Adam~\cite{kingma2015adam} as optimizer with learning rate equal to 0.001. Mini-batch size equals 256 rows, weight decay is 0.0001, targets are standardized, and early stopping is employed: ten percent of the training rows are held out, and training stops when the loss on them has not improved for ten passes. In total, we performed 97 variations of the settings (1{,}605 total fits).
+
+\subsection{Hidden Layer Size and Activation}
+\begin{figure}
+  \centering
+  \includegraphics[width=\linewidth]{fig_network_study.pdf}
+  \caption{Top: CV $R^2$ for nine hidden-layer sizes and three activations (Phase~III inputs). Sigmoid and tanh are shown with weight decay off; the dotted line is sigmoid with the default decay. Bottom: the designed model against the forest per fold, both with the title embedding.}
+  \label{fig:study}
+\end{figure}
+Nine configurations were evaluated for different numbers and sizes of layers, ranging from one layer with sixteen units to three layers with five hundred twelve units, two hundred fifty-six units and one hundred twenty-eight units. Three types of units were evaluated: sigmoid, tanh, and ReLU~\cite{nair2010rectified} (see Figure~\ref{fig:study}, top).
+\begin{itemize}
+  \item \textbf{All three activation functions may surpass performance of the forest.} With settings that suit it, each activation type has configurations that exceed performance of the forest: across the nine sizes, ReLU networks score .406 to .412, sigmoid .408 to .410 and tanh .403 to .409, compared with .406 for the forest and .398 for linear regression. The best activation type is ReLU, as it gives the highest score for seven out of nine different layer sizes and also yields the highest $R^2$ of any single network (.412, with one layer containing two hundred fifty-six units).
+  \item \textbf{Layer size doesn't matter much.} For example, sixteen ReLU hidden units (2{,}833 total weights) tie performance of the forest, while from sixty-four hidden ReLU units (11{,}329 total weights) upwards performance is very nearly identical (.409 to .412).
+  \item \textbf{Sigmoid and tanh require more careful control of regularization.} With our default weight decay, both sigmoid and tanh achieve only performance levels comparable to linear regression (.395 to .403), because small weights keep these units almost linear; however, with weight decay disabled both sigmoid and tanh can produce good models (.403 to .410). ReLU performs the same regardless of whether weight decay is applied or not (.412 and .411).
+\end{itemize}
+
+\subsection{Loss Function}
+\begin{table}
+  \caption{Network experiments: 5-fold CV, mean of three seeds. RMSE and MAE in thousands of dollars. Unless stated: one hidden layer of 256 ReLU units, Phase~III one-hot inputs, squared error on log salary (the first row under ``Loss function'').}
+  \label{tab:study}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \input{../tables/tab_study.tex}
+\end{table}
+Table~\ref{tab:study} compares five losses on the 256-unit ReLU network. The squared error on log salary gives the best $R^2$ (0.412). The Huber loss~\cite{huber1964robust} ties it (0.411) but adds a threshold to set, and the absolute error is worse (0.405). The squared error on dollars has the lowest RMSE in dollars (\$64.9k), which is what it minimises, but the worst $R^2$ (0.382), the worst MAE and the most predictions that are two or more classes off. It gives up accuracy on ordinary jobs to follow the few very high salaries. We keep the squared error on log salary, and Section~\ref{sec:loss} gives two more reasons that come from the data.
+
+\subsection{Training Settings}
+The third block of Table~\ref{tab:study} changes one training setting at a time. Weight decay up to 0.0001 makes no difference, and stronger decay hurts (0.391 at 0.01). Dropout of 0.3 adds 0.001 on these inputs but nothing on the inputs we finally chose (\dropemb{} against \onelayeremb{}), so we leave it out. The learning rate and the batch size leave the score between 0.410 and 0.412. Plain SGD, the method from the course, scores 0.409 but needs 63 passes over the data where Adam needs 28.
+
+\subsection{Inputs and Weights}
+\label{sec:inputexp}
+\begin{itemize}
+  \item \textbf{Title as a text embedding.} The 132 one-hot Title columns were replaced by the 384 values the pretrained all-MiniLM-L6-v2 model~\cite{reimers2019sentence} produces for the Title string. The score increased from 0.412 to 0.416, across all 5 folds. In Phase~III this increase had been observed only for the Test set.
+  \item \textbf{One-hot titles plus embedding give the same result as the embedding.} When using the embedding plus the one-hot representation of titles, the $R^2$ is practically the same as when using just the embedding (0.415).
+  \item \textbf{Standardizing embeddings decreases the score.} Standardizing the values produced by the embedding decreases the score to 0.405.
+  \item \textbf{Weighting the newest year lowers the overall score.} Weighting the rows of the newest year by 2 or 4 decreases the overall score (0.411 and 0.409) and results in little to no change in $R^2$ within the 2025 row subset (0.001 at most).
+\end{itemize}
+
+\emph{Unseen titles.} As the application allows users to enter any typed-in Title, this scenario was examined independently. The titles were split into five groups. Training occurred on the rows from four of those groups and evaluation occurred on the rows from the remaining group, whose titles the model had never seen. When using one-hot representations of titles, an unseen Title could only be placed into the ``Other'' category; the network produced an $R^2$ score of .25. When using the embedded representation, an unseen Title lands near its nearest neighbors among the known titles, thus producing a higher $R^2$ score (.34). Similarly, the forest showed a comparable result (0.24 vs.\ 0.30).
+
+\subsection{Against the Forest}
+\label{sec:vsforest}
+\begin{itemize}
+  \item \textbf{Same inputs as Phase III (one-hot):} forest 0.406, network 0.412. On each of the five folds, the network beat the forest, by a range of 0.004 to 0.009.
+  \item \textbf{Using the embedded representation:} the forest also gained and reached a score of 0.411. In Section~\ref{sec:model}, we provide the design for the final model, which uses the embedded representation, reaches a score of 0.419 and also beats the forest on all five folds, by a range of 0.006 to 0.009 (Figure~\ref{fig:study}, bottom).
+  \item \textbf{Test set:} scored once, our model reaches $R^2$ = 0.421 with an RMSE of \$66.2k. The Phase~III forest scored 0.408 and \$66.7k, and 0.413 with the embedded representation.
+\end{itemize}
+
+\emph{Response to feedback.} Yes, there is evidence of a network beating the forest; consistently, however, with a narrow margin. The margin is approximately 0.008 in terms of $R^2$ when using equivalent inputs, or approximately \$500 based upon RMSE on the Test set. The reason why this margin is so narrow is that both models are situated near to what seven job attribute variables can describe (the ceiling for $R^2$ on the training rows from Phase~III is 0.484). Amongst the ReLU networks, none of the different sizes, loss functions, or training settings resulted in an improvement of greater than 0.002. The improvements came primarily through the use of the embedded representation of titles and the averaging of multiple networks, approximately 0.004 each. Phase~III did not treat a model that loses on every fold as tied, and we apply the same rule here.

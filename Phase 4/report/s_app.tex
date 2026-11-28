@@ -1,0 +1,130 @@
+\section{Phase IV: Application Design}
+\label{sec:app}
+\subsection{Requirements}
+The utility application answers one question: what does an AI or Data job pay?
+\begin{itemize}
+  \item \textbf{User Input.} The user enters the job title as free text. They select the remaining 5 attributes from pull-downs containing plain names like ``Senior'', ``Egypt'' and ``Hybrid''. The user never sees the dataset codes (SE, EG, 50).
+  \item \textbf{Server-Side Model.} The client contains no model and no encoding knowledge; instead, it reaches out to the server via an API.
+  \item \textbf{Output.} Salary in dollars, a likely range, and the salary class with a probability for each class.
+  \item \textbf{Feedback and Retraining.} A user can submit their knowledge of the true salary as a new labeled row. The server periodically re-trains, but will only switch to the new model if it is not worse than the existing one.
+  \item \textbf{Response Time.} Less than a second.
+\end{itemize}
+
+\subsection{Architecture}
+\begin{figure*}
+  \centering
+  \input{fig_architecture}
+  \caption{Architecture and data flow of the application. The client only builds requests and shows replies; everything that depends on the model sits on the server. The numbers are the steps of Section~\ref{sec:dataflow}.}
+  \label{fig:arch}
+\end{figure*}
+In order to support the described functionality, we are using a Client/Server Architecture with a RESTful style API over HTTP~\cite{fielding2000architectural} (Figure~\ref{fig:arch}). Data is passed to the server in HTTP requests, and structured information is passed back to the client as part of the response, both in JSON format. Because the title embedding model and the networks combined take up approximately 93\,MB, and the networks change with every retrain cycle, they must reside on the server. Any client capable of sending and receiving JSON may access the services offered by the server.
+
+\emph{Client.} We envision two clients: a web page (HTML and JavaScript), and a console client asking the same questions in a terminal. Both clients will only be responsible for building a request based upon user input, and displaying the results received from the server.
+
+\emph{Server.} Our planned server is a single Python-based service that will include the following components:
+\begin{itemize}
+  \item \textbf{API Layer.} This component provides the interface to expose the endpoints listed in Table~\ref{tab:api}, and will validate every request sent to the server: field types, acceptable values, length of title = 2 to 80 characters, valid salary range = \$10k to \$1M for feedback purposes. If there is something wrong with a request, the API Layer will provide an error message that identifies which field failed validation.
+  \item \textbf{Feature Pipeline.} Once validated, this component will transform the request into the 427 numbers required by the model (Section~\ref{sec:inputs}); this transformation uses the same code that prepared the training data, thus ensuring that training and production environments do not diverge.
+  \item \textbf{Model.} The 5 trained networks will reside in memory as part of this component.
+  \item \textbf{Post Processing.} After receiving output from the model, this component will convert the output into a dollar amount (with range) and a salary class (with probabilities for each class), along with any relevant additional information (e.g., closest known titles; notes).
+  \item \textbf{Stores.} The server keeps three stores: a SQLite database holding the feedback submitted by users; all unaltered Phase~III training data; and a model registry that includes one subdirectory per version of the model, with weights, encoding specification, evaluation metrics, and date. There is also a pointer indicating which version of the model is currently being used.
+  \item \textbf{Retrain Task.} The server will have a periodic retrain task that trains a candidate model, compares the candidate model against the current model (Section~\ref{sec:retrain}), and either promotes the candidate or retains the current model.
+\end{itemize}
+
+\subsection{API}
+\begin{table}
+  \caption{API endpoints. All bodies are JSON.}
+  \label{tab:api}
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{@{}p{0.25\linewidth}>{\raggedright\arraybackslash}p{0.69\linewidth}@{}}
+    \toprule
+    Endpoint & Purpose \\
+    \midrule
+    GET /options & The lists for the form: experience levels, employment types, countries, work modes and company sizes. \\
+    POST /predict & Input: the six fields. Output: salary, range, class, class chances, closest known titles, notes, model version and a prediction id. \\
+    POST /feedback & Input: a prediction id and the actual salary. Output: confirmation. \\
+    GET /health & Model version, training date, number of training rows and the last hold-out score. \\
+    POST /retrain & Starts the retraining job now. Protected by an admin token. \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+Table~\ref{tab:api} lists the endpoints provided by our API. Figure~\ref{fig:json} illustrates a sample round trip between a client and our API. The client first requests the option lists, so no list is written into the client.
+
+\begin{figure}
+\footnotesize
+\begin{verbatim}
+POST /predict
+{"job_title": "Senior ML Engineer",
+ "experience_level": "Senior",
+ "employment_type": "Full-time",
+ "country": "Egypt",
+ "work_mode": "Hybrid",
+ "company_size": "Medium"}
+\end{verbatim}
+\input{example_response}
+  \caption{A request and the reply the designed model produced for it. The id and the version are examples.}
+  \label{fig:json}
+\end{figure}
+
+\subsection{Human Interaction Flow}
+\begin{figure}
+  \centering
+  \input{fig_flow}
+  \caption{Interaction flow for one prediction and the optional feedback.}
+  \label{fig:flow}
+\end{figure}
+Figure~\ref{fig:flow} describes the sequence of events performed during interaction with our web page. The web page contains one form with six fields: a text entry area for entering the job title, and drop-down boxes for selecting experience level (Entry, Mid, Senior, Executive), employment type (Full-time, Part-time, Contract, Freelance), country of residence (any country can be selected), work arrangement (On-site, Hybrid, Remote), and company size (Small, Medium, Large). We don't ask for the year; the server fills in this field with the latest year present in our training data.
+
+Upon submission of an estimate query via the ``Estimate'' button adjacent to the form, we display the calculated yearly salary estimate, the range in which half of similar jobs would fall in terms of salaries, the salary class (with bars indicating the chance for each class), the closest known titles and relevant notes (if any). Immediately below these items we prompt users: ``Do you know the actual salary for this job?''. Responses to this item are optional. Our console client follows this same process, but uses text prompts instead of buttons.
+
+\begin{table}
+  \caption{Titles typed as free text, for a senior, full-time, on-site job at a medium US company. Sim.: cosine similarity to the closest of the \knowntitles{} training titles. $^{*}$ flagged as far from every known title.}
+  \label{tab:titles}
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \input{../tables/tab_titles.tex}
+\end{table}
+\emph{Title Entry Box.} Table~\ref{tab:titles} indicates what occurs when various things are entered into the title entry box. Case is ignored; titles entered differently or inaccurately land close to the correct ones; entries that are not job titles receive the average estimate for the other five fields, with a note saying so. The note is displayed when the closest match has a similarity of less than .5.
+
+\subsection{Data Flow}
+\label{sec:dataflow}
+The numbers correspond to Figure~\ref{fig:arch}.
+
+\emph{Prediction (1 to 6).}
+\begin{itemize}
+  \item The client sends the six fields as JSON (1).
+  \item The API layer validates these fields (2).
+  \item The feature pipeline generates an input vector of 427 numbers (3).
+  \item The model predicts the log salary (4).
+  \item Post processing converts this value to a dollar amount, adds the range, the classification, the probabilities, the closest titles, and additional comments; it also creates a record of the original request and response in a database using the prediction id (5).
+  \item The client displays the response (6).
+\end{itemize}
+
+\emph{Feedback (7 to 8).}
+\begin{itemize}
+  \item The client sends the prediction id and the actual salary.
+  \item The server verifies the actual salary, retrieves the previous request from storage, and appends a single row to the feedback table: the six fields as typed, the year, the actual salary, the date, and the version of the model. The fields are stored as typed, not encoded; therefore, a future model with a different encoding method may utilize these fields.
+\end{itemize}
+
+\emph{Retraining (9 to 12).} The job adds the new feedback records to the existing training data and trains a candidate model. The candidate model is compared against the current model, and a candidate that meets the comparison criteria is placed into the registry, from where the model portion of the application will load the promoted version.
+
+\subsection{Feedback and Periodic Retraining}
+\label{sec:retrain}
+\emph{When.} The job executes daily at midnight, and also when an administrator issues a /retrain call to the server. No action is taken until at least 100 new feedback records have been added since the last execution of the job.
+
+\emph{What and how.} The job trains on all Phase~III training records along with all accepted feedback records, with equal weighting. Category lists are rebuilt based upon the Phase~III rule: once thirty (30) rows exist for a country, an employment type or a year, it receives a separate column. This is a complete retraining from beginning to end, not just an update of prior weights. Training time is approximately twenty-seven (27) seconds. Because training occurs from scratch, none of the prior records can be forgotten. The range factors and the classification probabilities are recalculated based upon the errors that the new networks make on the rows withheld during training.
+
+\emph{Gate.} The candidate model supplants the current model only if both conditions are met:
+\begin{itemize}
+  \item the candidate model's $R^2$ score on the Phase~III test dataset is no more than 0.005 below the current model's $R^2$ score;
+  \item the candidate model's $R^2$ score on the most recent twenty percent of feedback records, which neither model was trained on, is not lower than the current model's $R^2$ score on said twenty percent.
+\end{itemize}
+Otherwise, the current model remains in place and the results of the evaluation are logged. The registry retains prior versions of the model, so moving backward requires only one pointer adjustment.
+
+\emph{Incorrectly entered feedback records.} New feedback records are accepted only if the actual salary ranges from \$10k to \$1 million, the prediction id exists, and that prediction id has not been used for feedback before. The gate is a secondary defense mechanism: a retrain populated with incorrect salaries would fail the holdout test.
+
+\subsection{Errors, Privacy and Technology}
+If a field is missing or incorrect, the API responds with HTTP status code 422 and identifies the field name and the acceptable values. The data stored include only job attributes and salaries: no names, email addresses or account information. Data exchanged between client and server travels over HTTPS. The /retrain endpoint requires an administrator-provided authentication token, and the number of requests made by a client IP address is limited.
+
+The server-side application utilizes the Python programming language. FastAPI~\cite{ramirez2018fastapi} is utilized to create the API layer. PyTorch is utilized for the networks, and the sentence-transformers library to generate the title embeddings. Stored predictions and feedback records reside in SQLite. The registry resides in the file system as a folder containing plain files. Client-side applications include a static HTML/JavaScript-based web page and a Python script. The server-side components are shipped as one container.

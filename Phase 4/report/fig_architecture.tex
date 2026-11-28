@@ -1,0 +1,61 @@
+% System architecture and data flow (full width)
+\begin{tikzpicture}[font=\footnotesize, >={Stealth[length=4.5pt]},
+  comp/.style={draw, rounded corners=1.5pt, align=center, fill=white, minimum height=10mm, text width=22mm, inner sep=2pt},
+  store/.style={draw, cylinder, shape border rotate=90, aspect=0.22, align=center, fill=white, minimum height=11mm, text width=18mm, inner sep=1.5pt},
+  group/.style={draw, rounded corners=3pt, inner sep=6pt},
+  lab/.style={font=\scriptsize, align=center, inner sep=1.5pt},
+  pred/.style={->, line width=0.6pt},
+  fb/.style={->, line width=0.6pt, dashed},
+  rt/.style={->, line width=0.6pt, densely dotted}]
+
+% ----- client -----
+\node[comp, text width=21mm] (form) at (0, 1.5) {Input form\\{\scriptsize title, level, country \ldots}};
+\node[comp, text width=21mm] (view) at (0, 0) {Result view\\{\scriptsize salary, range, class}};
+\node[comp, text width=21mm] (fbform) at (0, -1.5) {Feedback form\\{\scriptsize actual salary}};
+\begin{scope}[on background layer]
+\node[group, fill=black!5, fit=(form)(view)(fbform)] (client) {};
+\end{scope}
+\node[font=\footnotesize\bfseries, anchor=south] at ([yshift=1pt]client.north) {Client (web page or console)};
+
+% ----- server: request path -----
+\node[comp] (api) at (5.2, 0) {API layer\\{\scriptsize checks and routes requests}};
+\node[comp] (feat) at (8.15, 0) {Feature pipeline\\{\scriptsize one-hot codes,\\[-1pt] title embedding}};
+\node[comp] (model) at (11.1, 0) {Model\\{\scriptsize \modellabel}};
+\node[comp] (post) at (14.05, 0) {Post-processing\\{\scriptsize dollars, range, class}};
+
+% ----- server: stores and retraining -----
+\node[store] (fbstore) at (5.2, -2.25) {Feedback\\store};
+\node[store] (base) at (8.15, -2.25) {Training\\data};
+\node[comp] (retrain) at (11.1, -2.25) {Retraining job\\{\scriptsize train, compare,\\[-1pt] promote or keep}};
+\node[store] (registry) at (14.05, -2.25) {Model\\registry};
+\coordinate (top) at (5.2, 1.25);
+
+\begin{scope}[on background layer]
+\node[group, fill=black!5, fit=(api)(post)(fbstore)(registry)(top)] (server) {};
+\end{scope}
+\node[font=\footnotesize\bfseries, anchor=south] at ([yshift=1pt]server.north) {Server};
+
+% ----- prediction path (solid) -----
+\draw[pred] (form.east) -- node[lab, above] {1\; /predict} ++(1.75,0) |- ([yshift=3mm]api.west);
+\draw[pred] (api) -- node[lab, above] {2} (feat);
+\draw[pred] (feat) -- node[lab, above] {3} (model);
+\draw[pred] (model) -- node[lab, above] {4} (post);
+\draw[pred] (post.north) -- ++(0,0.5) -| node[lab, pos=0.25, above] {5} (api.north);
+\draw[pred] (api.west) -- node[lab, above, pos=0.6] {6\; result} (view.east);
+
+% ----- feedback path (dashed) -----
+\draw[fb] (fbform.east) -- node[lab, below=1.5pt] {7\; /feedback} ++(1.75,0) |- ([yshift=-3mm]api.west);
+\draw[fb] (api) -- node[lab, right] {8} (fbstore);
+
+% ----- retraining path (dotted) -----
+\draw[rt] (fbstore) -- node[lab, above] {9} (base);
+\draw[rt] (base) -- node[lab, above] {10} (retrain);
+\draw[rt] (retrain) -- node[lab, above] {11} (registry);
+\draw[rt] (registry.north) -- ++(0,0.42) -| node[lab, pos=0.25, above] {12} (model.south);
+
+% ----- legend -----
+\coordinate (leg) at ([yshift=-5.5mm]client.west |- server.south);
+\draw[pred] (leg) -- ++(0.9,0) node[lab, right] (t1) {prediction (1 to 6)};
+\draw[fb] ([xshift=7mm]t1.east) -- ++(0.9,0) node[lab, right] (t2) {feedback (7 to 8)};
+\draw[rt] ([xshift=7mm]t2.east) -- ++(0.9,0) node[lab, right] (t3) {periodic retraining (9 to 12)};
+\end{tikzpicture}
