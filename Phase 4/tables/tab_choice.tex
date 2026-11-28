@@ -1,0 +1,20 @@
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Criterion & Random forest & Network \\
+\midrule
+CV $R^2$, one-hot titles & 0.406 & 0.412 \\
+CV $R^2$, title embedding & 0.411 & 0.419 \\
+Folds won, same inputs (of 5) & 0 & 5 \\
+Test $R^2$ & 0.408 (0.413) & 0.421 \\
+Test RMSE (k\$) & 66.7 & 66.2 \\
+Class within one & 0.891 & 0.895 \\
+Seeds, worst / best test $R^2$ & 0.407 / 0.408 & 0.419 / 0.421 \\
+Test on 2025 & 0.385 & 0.399 \\
+Unseen titles, one-hot & 0.237 & 0.247 \\
+Unseen titles, embedding & 0.302 & 0.338 \\
+Full refit (s) & 27 & 27 \\
+Predict one row (ms) & 7.2 & 0.1 \\
+Model size (MB) & 47.6 & 2.2 \\
+Explanation & importances & closest titles \\
+\bottomrule
+\end{tabular}

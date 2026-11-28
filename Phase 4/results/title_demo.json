@@ -1,0 +1,175 @@
+{
+ "example_request": {
+  "job_title": "Senior ML Engineer",
+  "experience_level": "Senior",
+  "employment_type": "Full-time",
+  "country": "Egypt",
+  "work_mode": "Hybrid",
+  "company_size": "Medium"
+ },
+ "example_reply": {
+  "salary_usd": 67000,
+  "range_usd": [
+   51000,
+   87000
+  ],
+  "salary_class": "Low",
+  "class_chances": {
+   "Low": 0.85,
+   "Lower-middle": 0.13,
+   "Upper-middle": 0.01,
+   "High": 0.01
+  },
+  "closest_titles": [
+   [
+    "ML Infrastructure Engineer",
+    0.78
+   ],
+   [
+    "Engineer",
+    0.69
+   ],
+   [
+    "Principal Engineer",
+    0.67
+   ]
+  ],
+  "notes": []
+ },
+ "typed_titles": [
+  {
+   "typed": "Data Scientist",
+   "closest": "Data Scientist",
+   "similarity": 1.0,
+   "known": true,
+   "salary_usd": 167000,
+   "range_usd": [
+    128000,
+    217000
+   ],
+   "notes": []
+  },
+  {
+   "typed": "data scientist",
+   "closest": "Data Scientist",
+   "similarity": 1.0,
+   "known": false,
+   "salary_usd": 167000,
+   "range_usd": [
+    128000,
+    217000
+   ],
+   "notes": []
+  },
+  {
+   "typed": "Sr. Data Scientist",
+   "closest": "Data Scientist",
+   "similarity": 0.82,
+   "known": false,
+   "salary_usd": 160000,
+   "range_usd": [
+    123000,
+    208000
+   ],
+   "notes": []
+  },
+  {
+   "typed": "Machne Learning Enginer",
+   "closest": "Machine Learning Modeler",
+   "similarity": 0.56,
+   "known": false,
+   "salary_usd": 184000,
+   "range_usd": [
+    141000,
+    239000
+   ],
+   "notes": []
+  },
+  {
+   "typed": "LLM Engineer",
+   "closest": "LLM Engineer",
+   "similarity": 1.0,
+   "known": true,
+   "salary_usd": 190000,
+   "range_usd": [
+    146000,
+    247000
+   ],
+   "notes": []
+  },
+  {
+   "typed": "Generative AI Researcher",
+   "closest": "AI Researcher",
+   "similarity": 0.78,
+   "known": false,
+   "salary_usd": 209000,
+   "range_usd": [
+    160000,
+    271000
+   ],
+   "notes": []
+  },
+  {
+   "typed": "Head of Machine Learning",
+   "closest": "Head of Machine Learning",
+   "similarity": 1.0,
+   "known": true,
+   "salary_usd": 227000,
+   "range_usd": [
+    174000,
+    295000
+   ],
+   "notes": []
+  },
+  {
+   "typed": "Junior Data Analyst",
+   "closest": "Data Analyst",
+   "similarity": 0.87,
+   "known": false,
+   "salary_usd": 116000,
+   "range_usd": [
+    89000,
+    150000
+   ],
+   "notes": []
+  },
+  {
+   "typed": "Chef",
+   "closest": "Apprentice",
+   "similarity": 0.46,
+   "known": false,
+   "salary_usd": 165000,
+   "range_usd": [
+    127000,
+    215000
+   ],
+   "notes": [
+    "the title is far from every known title"
+   ]
+  },
+  {
+   "typed": "asdfgh",
+   "closest": "Alternance",
+   "similarity": 0.3,
+   "known": false,
+   "salary_usd": 167000,
+   "range_usd": [
+    128000,
+    217000
+   ],
+   "notes": [
+    "the title is far from every known title"
+   ]
+  }
+ ],
+ "known_titles": 411,
+ "nearest_other_title_similarity": {
+  "min": 0.26384389872099995,
+  "p05": 0.5933170746559999,
+  "median": 0.8550483258659999
+ },
+ "embed_ms": 4.614792007487267,
+ "request_ms": 5.758937506470829,
+ "embedder_parameters": 22713216,
+ "embedder_mb_float32": 90.852864
+}

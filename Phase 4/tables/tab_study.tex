@@ -1,0 +1,40 @@
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Setting & CV $R^2$ & RMSE & MAE \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Phase III models, for reference}} \\
+Random forest & 0.406 & 66.1 & 46.3 \\
+Linear regression & 0.398 & 66.5 & 46.4 \\
+\addlinespace[2pt]\multicolumn{4}{@{}l}{\emph{Activation (best hidden size, own settings)}} \\
+Sigmoid (64 + 32 units) & 0.410 & 65.9 & 46.1 \\
+Tanh (64 units) & 0.409 & 66.0 & 46.1 \\
+ReLU (256 units) & 0.412 & 65.9 & 46.1 \\
+\addlinespace[2pt]\multicolumn{4}{@{}l}{\emph{Loss function}} \\
+Squared error on log salary & 0.412 & 65.9 & 46.1 \\
+Huber on log salary & 0.411 & 65.8 & 46.1 \\
+Absolute error on log salary & 0.405 & 66.1 & 46.2 \\
+Squared error on dollars & 0.382 & 64.9 & 46.9 \\
+Absolute error on dollars & 0.404 & 65.9 & 46.2 \\
+\addlinespace[2pt]\multicolumn{4}{@{}l}{\emph{Training settings}} \\
+Weight decay 0 & 0.411 & 66.0 & 46.1 \\
+Weight decay 0.001 & 0.409 & 66.0 & 46.1 \\
+Weight decay 0.01 & 0.391 & 66.8 & 46.7 \\
+Dropout 0.3 & 0.413 & 65.9 & 46.1 \\
+Learning rate 0.0003 & 0.412 & 65.9 & 46.1 \\
+Learning rate 0.003 & 0.410 & 66.0 & 46.1 \\
+Batch size 64 & 0.411 & 65.9 & 46.1 \\
+Batch size 1024 & 0.412 & 65.9 & 46.1 \\
+SGD with momentum & 0.410 & 66.0 & 46.1 \\
+Plain SGD & 0.409 & 66.0 & 46.1 \\
+\addlinespace[2pt]\multicolumn{4}{@{}l}{\emph{Inputs and weights}} \\
+Title as text embedding & 0.416 & 65.8 & 45.9 \\
+Title one-hot and embedding & 0.415 & 65.8 & 46.0 \\
+Embedding standardised & 0.405 & 66.0 & 46.3 \\
+Newest year weighted $\times 2$ & 0.411 & 65.9 & 46.1 \\
+Newest year weighted $\times 4$ & 0.409 & 66.1 & 46.2 \\
+\addlinespace[2pt]\multicolumn{4}{@{}l}{\emph{Random forest with the text embedding}} \\
+Random forest & 0.411 & 65.8 & 46.2 \\
+\addlinespace[2pt]\multicolumn{4}{@{}l}{\emph{Designed model}} \\
+5 networks averaged & 0.419 & 65.6 & 45.8 \\
+\bottomrule
+\end{tabular}
