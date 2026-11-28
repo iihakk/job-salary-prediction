@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paylens: what does an AI job pay?</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='10' fill='%232f6bff'/%3E%3Ccircle cx='16' cy='16' r='6' fill='white'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,300;6..12,400;6..12,600;6..12,700;6..12,800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="nav" id="nav">
+  <a class="brand" href="#top"><span class="brand-mark"></span>paylens</a>
+  <div class="nav-links">
+    <a href="#estimate">Estimate</a>
+    <a href="#result">Result</a>
+    <a href="#lab">Model lab</a>
+    <a href="/docs" target="_blank" rel="noopener">API</a>
+  </div>
+  <div class="nav-status" id="navStatus" title="Model version being served"><span class="dot"></span><span id="navVersion">connecting</span></div>
+</nav>
+
+<header class="hero" id="top">
+  <p class="hero-kicker reveal">Salary estimates for AI and data jobs, from 71,913 real salaries</p>
+  <h1 class="reveal"><span class="thin">What does an</span> AI job <span class="thin">pay?</span></h1>
+  <p class="hero-sub reveal">Type any job title, pick five details, and a neural network on our server estimates the yearly salary, a likely range and the reasons behind it.</p>
+</header>
+
+<main>
+<section class="composer glass reveal" id="estimate">
+  <div class="field field-title">
+    <label for="title">Job title <span class="hint">any text, it does not have to be in a list</span></label>
+    <input id="title" type="text" autocomplete="off" maxlength="80" placeholder="e.g. Machine Learning Engineer" list="titleList">
+    <datalist id="titleList"></datalist>
+    <div class="chips" id="titleChips"></div>
+    <div class="paste">
+      <button class="btn-link" id="pasteToggle" type="button">or paste a job post and let the form fill itself</button>
+      <div class="paste-box" id="pasteBox" hidden>
+        <textarea id="postText" rows="5" placeholder="Paste the text of a job advert here"></textarea>
+        <div class="paste-row"><button class="btn-ghost" id="parseGo" type="button">Fill the form</button><p class="paste-found" id="pasteFound"></p></div>
+      </div>
+    </div>
+    <p class="error" id="err-job_title"></p>
+  </div>
+  <div class="field-grid">
+    <div class="field"><label>Experience</label><div class="seg" id="seg-experience_level"></div></div>
+    <div class="field"><label>Employment</label><div class="seg" id="seg-employment_type"></div></div>
+    <div class="field"><label>Work mode</label><div class="seg" id="seg-work_mode"></div></div>
+    <div class="field"><label>Company size</label><div class="seg" id="seg-company_size"></div></div>
+    <div class="field field-country">
+      <label for="country">Country of residence</label>
+      <select id="country" aria-label="Country of residence"></select>
+      <p class="error" id="err-country"></p>
+    </div>
+    <div class="field field-go">
+      <button class="btn-primary" id="go" type="button"><span>Estimate salary</span><i class="arrow"></i></button>
+    </div>
+  </div>
+</section>
+
+<section class="bento" id="result" hidden>
+  <article class="tile tile-salary glass">
+    <p class="tile-label">Estimated yearly salary</p>
+    <div class="salary-row">
+      <div class="salary" id="salary">$0</div>
+      <span class="badge" id="classBadge">Class</span>
+    </div>
+    <p class="range" id="rangeText"></p>
+    <div class="strip" id="strip"></div>
+    <p class="fine" id="versionLine"></p>
+  </article>
+
+  <article class="tile tile-chances glass">
+    <p class="tile-label">Chance of each salary class</p>
+    <div class="chances" id="chances"></div>
+    <p class="fine">The estimate plus the errors the networks made on jobs they did not train on.</p>
+  </article>
+
+  <article class="tile tile-why glass">
+    <p class="tile-label">Why this number</p>
+    <p class="why-base" id="whyBase"></p>
+    <div class="why" id="why"></div>
+    <p class="fine">How much each answer moved the estimate away from an average job in the data.</p>
+  </article>
+
+  <article class="tile tile-titles glass">
+    <p class="tile-label">Closest titles the model knows</p>
+    <div class="titles" id="closest"></div>
+    <div class="notes" id="notes"></div>
+  </article>
+
+  <article class="tile tile-whatif glass">
+    <div class="tile-head">
+      <p class="tile-label">What if</p>
+      <div class="tabs" id="whatifTabs"></div>
+    </div>
+    <div class="whatif" id="whatif"></div>
+    <p class="fine">The same job with one answer changed. Click a bar to switch to it.</p>
+  </article>
+
+  <article class="tile tile-feedback glass">
+    <p class="tile-label">Do you know the actual salary?</p>
+    <p class="fb-text">Your answer is stored as a new labelled example. The server retrains on a schedule and keeps the new model only if it is not worse.</p>
+    <div class="fb-row" id="fbForm">
+      <div class="money"><span>$</span><input id="actual" type="number" min="10000" max="1000000" step="1000" placeholder="yearly, in US dollars"></div>
+      <button class="btn-ghost" id="sendFb" type="button">Send</button>
+    </div>
+    <p class="error" id="err-feedback"></p>
+    <p class="fb-done" id="fbDone" hidden></p>
+  </article>
+</section>
+
+<section class="lab" id="lab">
+  <div class="lab-inner">
+    <div class="lab-head reveal">
+      <h2><span class="thin">The model</span> keeps learning</h2>
+      <p>Every reported salary becomes a training example. On a schedule the server trains a new model from scratch and puts it through a gate before it replaces the one in use. This panel shows it live.</p>
+    </div>
+
+    <div class="lab-grid">
+      <div class="lab-card stats reveal">
+        <div class="stat"><span class="stat-label">Serving</span><span class="stat-value" id="stVersion">...</span><span class="stat-sub" id="stTrained"></span></div>
+        <div class="stat"><span class="stat-label">Training rows</span><span class="stat-value" id="stRows">...</span><span class="stat-sub" id="stFbRows"></span></div>
+        <div class="stat"><span class="stat-label">New feedback</span><span class="stat-value" id="stWaiting">0</span>
+          <div class="meter"><i id="stMeter"></i></div><span class="stat-sub" id="stNeeded"></span></div>
+        <div class="stat"><span class="stat-label">Next scheduled check</span><span class="stat-value" id="stNext">...</span><span class="stat-sub" id="stCheck"></span></div>
+      </div>
+
+      <div class="lab-card controls reveal">
+        <p class="lab-label">Feedback simulator <span>stands in for many users, through the same API</span></p>
+        <div class="admin"><input id="token" type="password" placeholder="admin token" autocomplete="off"><span id="tokenState"></span></div>
+        <button class="btn-lab" data-sim="replay"><b>Replay 1,000 real salaries</b><span>rows of the dataset that no model was trained on</span></button>
+        <div class="btn-lab split">
+          <button data-sim="shift"><b>Market shift</b><span>people report that one title now pays more</span></button>
+          <div class="shift-inputs"><input id="shiftTitle" type="text" value="AI Agent Engineer" maxlength="80"><div class="pct"><input id="shiftPct" type="number" value="40" min="-60" max="150"><span>%</span></div></div>
+        </div>
+        <button class="btn-lab warn" data-sim="poison"><b>Send 3,000 wrong salaries</b><span>random numbers, to test the gate</span></button>
+        <div class="controls-row">
+          <button class="btn-primary small" id="retrainNow"><span>Retrain now</span><i class="arrow"></i></button>
+          <button class="btn-text" id="resetDemo">Reset demo</button>
+        </div>
+        <p class="error light" id="err-lab"></p>
+      </div>
+
+      <div class="lab-card live reveal">
+        <p class="lab-label">Live retraining <span id="liveState">waiting for feedback</span></p>
+        <div class="curves" id="curves"><p class="curves-empty">The validation loss of the five networks appears here while they train.</p></div>
+        <div class="curve-legend" id="curveLegend"></div>
+        <div class="gate" id="gate">
+          <div class="check" id="gateA"><i></i><div><b>Fixed check rows</b><span>R² on 11,506 test rows that never change</span></div><em></em></div>
+          <div class="check" id="gateB"><i></i><div><b>Newest feedback, held out</b><span>the candidate must not be clearly worse on it</span></div><em></em></div>
+        </div>
+        <div class="decision" id="decision" hidden></div>
+        <div class="delta" id="delta" hidden></div>
+      </div>
+
+      <div class="lab-card timeline reveal">
+        <p class="lab-label">Model versions <span>one folder per version in the registry</span></p>
+        <div class="versions" id="versions"></div>
+        <ul class="log" id="log"></ul>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="footer">
+  <div><span class="brand light"><span class="brand-mark"></span>paylens</span>
+    <p>CSCE 3602 / DSCI 3415 class project, Phase V. The page is a client only: every number comes from the model service through its REST API.</p></div>
+  <div class="footer-links"><a href="/docs" target="_blank" rel="noopener">API reference</a><a href="/health" target="_blank" rel="noopener">GET /health</a><a href="/versions" target="_blank" rel="noopener">GET /versions</a></div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
