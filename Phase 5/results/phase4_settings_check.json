@@ -1,0 +1,78 @@
+{
+ "what": "the service trained with the Phase IV settings, before the grid search result was applied",
+ "config": {
+  "hidden": [
+   256
+  ],
+  "activation": "relu",
+  "loss": "mse",
+  "target": "log",
+  "optimizer": "adam",
+  "lr": 0.001,
+  "weight_decay": 0.0001,
+  "dropout": 0.0,
+  "batch_size": 256,
+  "max_epochs": 200,
+  "patience": 10,
+  "val_fraction": 0.1
+ },
+ "version": "2026-11-27-1",
+ "test_all_rows": {
+  "r2": 0.4206876324554951,
+  "rmse_usd": 66193.44135378554,
+  "mae_usd": 45935.0683741985,
+  "median_abs_usd": 33982.28808206954,
+  "class_accuracy": 0.41124939164291174,
+  "within_one_class": 0.8946673155808941,
+  "rows": 14383
+ },
+ "check_rows": {
+  "r2": 0.41537616498690433,
+  "rmse_usd": 65651.01718838906,
+  "mae_usd": 45892.77847805399,
+  "median_abs_usd": 34199.30430396421,
+  "class_accuracy": 0.4090039979141318,
+  "within_one_class": 0.8945767425690944,
+  "rows": 11506
+ },
+ "phase4_report": {
+  "test_r2": 0.421,
+  "rmse_usd": 66200,
+  "example_salary_usd": 67000,
+  "example_range_usd": [
+   51000,
+   87000
+  ]
+ },
+ "example_request_reply": {
+  "salary_usd": 67000,
+  "range_usd": [
+   51000,
+   87000
+  ],
+  "salary_class": "Low",
+  "class_chances": {
+   "Low": 0.85,
+   "Lower-middle": 0.13,
+   "Upper-middle": 0.01,
+   "High": 0.01
+  },
+  "closest_titles": [
+   [
+    "ML Infrastructure Engineer",
+    0.78
+   ],
+   [
+    "Engineer",
+    0.69
+   ],
+   [
+    "Principal Engineer",
+    0.67
+   ]
+  ],
+  "notes": []
+ },
+ "training_matrix_identical_to_phase4": true,
+ "train_seconds": 24.7
+}

@@ -1,0 +1,17 @@
+{
+ "hidden": [
+  256,
+  128
+ ],
+ "activation": "relu",
+ "loss": "mse",
+ "target": "log",
+ "optimizer": "adam",
+ "lr": 0.001,
+ "weight_decay": 1e-05,
+ "dropout": 0.3,
+ "batch_size": 256,
+ "max_epochs": 200,
+ "patience": 10,
+ "val_fraction": 0.1
+}

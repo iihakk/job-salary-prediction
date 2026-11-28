@@ -1,0 +1,28 @@
+{
+ "best_label": "relu|128|lr0.001|wd1e-05|do0.3",
+ "phase4_label": "relu|256|lr0.001|wd0.0001|do0.0",
+ "phase4_grid_rank": 96,
+ "phase4_grid_cv": 0.4146167806205696,
+ "best_grid_cv": 0.4184871285939128,
+ "confirmed_best_label": "relu|256-128|lr0.001|wd1e-05|do0.3",
+ "confirmed_best_ensemble": 0.4217477609579582,
+ "confirmed_best_single": 0.4169497000458725,
+ "phase4_ensemble": 0.4192206524904133,
+ "phase4_single": 0.41563540291894185,
+ "folds_won_by_best": 5,
+ "adopted": true,
+ "chosen": {
+  "activation": "relu",
+  "hidden": [
+   256,
+   128
+  ],
+  "lr": 0.001,
+  "weight_decay": 1e-05,
+  "dropout": 0.3
+ },
+ "n_combinations": 360,
+ "n_fits_grid": 1800,
+ "n_fits_confirm": 225,
+ "min_gain": 0.001
+}
