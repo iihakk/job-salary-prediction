@@ -1,0 +1,4 @@
+strategy,TVD_dev_vs_2025,max_abs_diff_pp,smallest_2025_class_rows
+domain,0.0095,0.95,17235.0
+equal-width,0.0039,0.39,91.0
+quantile,0.011,1.1,19054.0

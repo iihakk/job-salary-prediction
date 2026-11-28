@@ -1,0 +1,423 @@
+job_title,count,percent
+Data Scientist,18751,12.38
+Software Engineer,16948,11.19
+Data Engineer,16352,10.8
+Data Analyst,13779,9.1
+Engineer,11004,7.27
+Machine Learning Engineer,8887,5.87
+Manager,7811,5.16
+Analyst,5396,3.56
+Research Scientist,3460,2.28
+Product Manager,2576,1.7
+Applied Scientist,2381,1.57
+Associate,2379,1.57
+Data Architect,2216,1.46
+Analytics Engineer,2139,1.41
+AI Engineer,2013,1.33
+Research Engineer,1737,1.15
+Consultant,1363,0.9
+Data Manager,1073,0.71
+Developer,1040,0.69
+Data Specialist,984,0.65
+Solutions Architect,976,0.64
+Business Intelligence Engineer,956,0.63
+Engineering Manager,902,0.6
+Systems Engineer,854,0.56
+Architect,845,0.56
+Software Developer,798,0.53
+Director,792,0.52
+Software Development Engineer,747,0.49
+Machine Learning Researcher,699,0.46
+Business Intelligence Analyst,666,0.44
+DevOps Engineer,563,0.37
+Platform Engineer,560,0.37
+Machine Learning Scientist,537,0.35
+Site Reliability Engineer,502,0.33
+Business Analyst,501,0.33
+BI Analyst,447,0.3
+Research Analyst,440,0.29
+Solutions Engineer,417,0.28
+Business Intelligence Developer,415,0.27
+Backend Engineer,385,0.25
+Data Governance,362,0.24
+Business Intelligence,360,0.24
+Data Management Analyst,354,0.23
+Head of Data,336,0.22
+Data Product Manager,334,0.22
+Data Lead,322,0.21
+BI Developer,306,0.2
+Solution Architect,298,0.2
+AI Architect,289,0.19
+Data Management Specialist,271,0.18
+Data Analytics Manager,268,0.18
+Research Associate,260,0.17
+Technical Lead,248,0.16
+Product Analyst,242,0.16
+Full Stack Engineer,228,0.15
+AI Developer,222,0.15
+Quantitative Analyst,221,0.15
+Decision Scientist,216,0.14
+Data Modeler,210,0.14
+Cloud Engineer,206,0.14
+Product Designer,205,0.14
+Account Executive,205,0.14
+Member of Technical Staff,202,0.13
+MLOps Engineer,197,0.13
+Data Governance Analyst,194,0.13
+Data Product Owner,178,0.12
+Data Quality Analyst,169,0.11
+Computer Vision Engineer,164,0.11
+Researcher,162,0.11
+Data Developer,160,0.11
+Insight Analyst,154,0.1
+Power BI Developer,151,0.1
+Full Stack Developer,146,0.1
+Product Owner,141,0.09
+AI Scientist,138,0.09
+Data Analytics Lead,135,0.09
+Statistician,129,0.09
+Data Operations Analyst,128,0.08
+Data Strategist,128,0.08
+Data Governance Lead,126,0.08
+Analytics Lead,122,0.08
+Data Management,122,0.08
+Quantitative Researcher,122,0.08
+BI Engineer,120,0.08
+Research Assistant,119,0.08
+Statistical Programmer,116,0.08
+Python Developer,116,0.08
+Prompt Engineer,110,0.07
+Solution Engineer,110,0.07
+Data Infrastructure Engineer,108,0.07
+AI Specialist,108,0.07
+AI Researcher,106,0.07
+Lead Engineer,106,0.07
+Data Governance Specialist,96,0.06
+Data Visualization Engineer,94,0.06
+Data Integration Engineer,94,0.06
+QA Engineer,93,0.06
+System Engineer,90,0.06
+Robotics Engineer,89,0.06
+Postdoctoral Fellow,88,0.06
+Data Analytics Specialist,88,0.06
+Bioinformatics Scientist,86,0.06
+Executive,86,0.06
+Data Integration Specialist,81,0.05
+Data Operations Engineer,78,0.05
+Computational Biologist,78,0.05
+Software Architect,74,0.05
+Data Visualization Specialist,74,0.05
+Enterprise Account Executive,72,0.05
+Data Analysis,70,0.05
+Tech Lead,70,0.05
+Data Quality Engineer,69,0.05
+Data Governance Manager,69,0.05
+Data Reporting Analyst,68,0.04
+Principal Statistical Programmer,68,0.04
+Data Management Lead,64,0.04
+Postdoctoral Researcher,63,0.04
+Analytics Specialist,62,0.04
+Head of AI,62,0.04
+Data Quality Lead,60,0.04
+Data Operations Specialist,58,0.04
+Security Engineer,56,0.04
+ETL Developer,56,0.04
+Data Operations,56,0.04
+Machine Learning Developer,56,0.04
+Lead Analyst,54,0.04
+Data Platform Engineer,54,0.04
+Principal Engineer,54,0.04
+Staff Engineer,50,0.03
+Encounter Data Management Professional,50,0.03
+Artificial Intelligence Engineer,50,0.03
+Data Team Lead,50,0.03
+ML Scientist,48,0.03
+Bioinformatician,48,0.03
+Business Intelligence Lead,46,0.03
+Actuary,46,0.03
+Cloud Database Engineer,43,0.03
+Technical Architect,42,0.03
+Automation Engineer,42,0.03
+Machine Learning Infrastructure Engineer,41,0.03
+Quantitative Developer,41,0.03
+Data Analytics Consultant,40,0.03
+Principal Application Delivery Consultant,40,0.03
+Data Operations Manager,40,0.03
+Analytics Manager,40,0.03
+Algorithm Developer,40,0.03
+Data and Reporting Professional,40,0.03
+Security Researcher,40,0.03
+Business Intelligence Manager,40,0.03
+Power BI,40,0.03
+Data Visualization Analyst,39,0.03
+Director of Machine Learning,38,0.03
+Technical Writer,37,0.02
+Principal Scientist,36,0.02
+AI Lead,35,0.02
+Cloud Database Administrator,34,0.02
+Principal Researcher,34,0.02
+Application Developer,32,0.02
+Business Intelligence Specialist,32,0.02
+Machine Learning Architect,32,0.02
+DataOps Engineer,30,0.02
+Sales Engineer,30,0.02
+Data Consultant,30,0.02
+Data Management Associate,28,0.02
+Director of Product Management,28,0.02
+Technical Support Engineer,28,0.02
+Data Visualization Developer,28,0.02
+Stage,28,0.02
+Data Quality Specialist,27,0.02
+AI Product Manager,27,0.02
+Data Governance Engineer,26,0.02
+Database Administrator,26,0.02
+AI Product Owner,26,0.02
+Product Specialist,26,0.02
+Machine Learning Specialist,24,0.02
+Fullstack Engineer,24,0.02
+Data Strategy Lead,24,0.02
+Economist,24,0.02
+NLP Engineer,23,0.02
+Data and Reporting Analyst,22,0.01
+Sales Development Representative,21,0.01
+Business Data Analyst,21,0.01
+Java Developer,20,0.01
+Master Data Management,20,0.01
+Technical Recruiter,20,0.01
+Technical Specialist,20,0.01
+Research Specialist,20,0.01
+BI Data Analyst,19,0.01
+Head of Machine Learning,19,0.01
+Computational Scientist,18,0.01
+Data Integrator,18,0.01
+Power BI Administrator,18,0.01
+ML Infrastructure Engineer,18,0.01
+Data Operations Associate,18,0.01
+Systems Administrator,16,0.01
+QA Tutor Reviewer,16,0.01
+Data Integration Developer,16,0.01
+Data Management Consultant,16,0.01
+Commercial Counsel,16,0.01
+Forward Deployed Engineer,16,0.01
+AI Solution Director,16,0.01
+Machine Learning Platform Engineer,16,0.01
+Machine Learning Model Engineer,16,0.01
+Infrastructure Engineer,16,0.01
+Data Quality Manager,16,0.01
+Copywriter,15,0.01
+Business Development Representative,15,0.01
+Machine Learning Software Engineer,15,0.01
+Machine Learning Manager,14,0.01
+Machine Learning Quality Engineer,14,0.01
+Big Data Engineer,14,0.01
+Developer Advocate,14,0.01
+Actuarial Analyst,14,0.01
+Applied Machine Learning Scientist,14,0.01
+Pricing Analyst,14,0.01
+Data Integration Analyst,14,0.01
+Data Integrity Analyst,14,0.01
+Research Fellow,14,0.01
+AI Product Lead,14,0.01
+Applied Data Scientist,13,0.01
+Trainee,12,0.01
+Deep Learning Engineer,12,0.01
+GenAI Architect,12,0.01
+Cloud Developer,12,0.01
+Bear Robotics,12,0.01
+Technology Integrator,12,0.01
+Robotics Software Engineer,12,0.01
+Data Operations Lead,12,0.01
+Data Analytics Developer,12,0.01
+AI Data Scientist,12,0.01
+Machine Learning Lead,12,0.01
+Frontend Engineer,12,0.01
+Big Data Developer,11,0.01
+Lead Data Scientist,11,0.01
+AI Software Engineer,11,0.01
+Risk Analyst,11,0.01
+AI Programmer,10,0.01
+Data Analytics Business Partner,10,0.01
+Principal Data Scientist,10,0.01
+Technical Support Specialist,10,0.01
+Machine Learning Modeler,10,0.01
+Clinical Data Operator,10,0.01
+Quant Options Trader,10,0.01
+AI Solution Architect,10,0.01
+Backend Developer,10,0.01
+Power BI Specialist,10,0.01
+Power BI Expert,10,0.01
+Research Professional,10,0.01
+Data Visualization Designer,10,0.01
+Data Integrity Specialist,10,0.01
+Data Analist,9,0.01
+Web Developer,9,0.01
+Lead Data Analysis,8,0.01
+Head of Applied AI,8,0.01
+Data Management Manager,8,0.01
+AI Research Engineer,8,0.01
+Marketing Analyst,8,0.01
+Solution Specialist,8,0.01
+Post Doctoral Fellow,8,0.01
+AI Solutions Lead,8,0.01
+Data and Analytics Consultant,8,0.01
+Tableau Developer,8,0.01
+Data Reporter,8,0.01
+Marketing Science Partner,8,0.01
+AI Governance Specialist,8,0.01
+AI Research Scientist,8,0.01
+ETL Engineer,7,0.0
+Data Analytics Associate,7,0.0
+Lead Data Engineer,7,0.0
+Principal Software Architect,6,0.0
+Data Steward,6,0.0
+Product Data Analyst,6,0.0
+AIRS Solutions Specialist,6,0.0
+Psychometrician,6,0.0
+Scala Spark Developer,6,0.0
+Data Governance Consultant,6,0.0
+Databricks Engineer,6,0.0
+Data Reporting Specialist,6,0.0
+Data Strategy Manager,6,0.0
+Clinical Aide,6,0.0
+Chatbot Developer,6,0.0
+Admin & Data Analyst,6,0.0
+Lead Data Analyst,6,0.0
+Data Integration Lead,6,0.0
+Director of Data,6,0.0
+Postdoctoral Research Fellow,6,0.0
+Computer Vision Software Engineer,5,0.0
+Machine Learning Research Engineer,5,0.0
+Data Analytics Engineer,5,0.0
+AI Tech Lead,5,0.0
+Lead Machine Learning Engineer,5,0.0
+Integration Specialist,4,0.0
+Creative Technologist,4,0.0
+Data Integration Coordinator,4,0.0
+AI Product Specialist,4,0.0
+Content Writer,4,0.0
+Director of Artificial Intelligence,4,0.0
+Data Archivist,4,0.0
+Data Visualization Expert,4,0.0
+Financial Data Analyst,4,0.0
+Data Operator,4,0.0
+Software Development Director,4,0.0
+Data Product Lead,4,0.0
+SAS Developer,4,0.0
+AI Governance Lead,4,0.0
+Cloud Data Engineer,4,0.0
+Quantitative Trader,4,0.0
+System Administrator,4,0.0
+AI Strategist,4,0.0
+Data Visualization Lead,4,0.0
+Bioinformatics Specialist,4,0.0
+Conversational AI Designer,4,0.0
+DevOps Lead,4,0.0
+AI Solutions Specialist,4,0.0
+Head of Marketing,4,0.0
+Principal Machine Learning Engineer,3,0.0
+Principal Data Engineer,3,0.0
+AI Content Writer,3,0.0
+Data DevOps Engineer,3,0.0
+Staff Data Analyst,3,0.0
+Finance Data Analyst,3,0.0
+Software Data Engineer,3,0.0
+Applied Machine Learning Engineer,3,0.0
+Staff Data Scientist,3,0.0
+Data Scientist Lead,3,0.0
+AI Machine Learning Engineer,3,0.0
+Director of Business Intelligence,2,0.0
+Head of Business Intelligence,2,0.0
+Machine Vision Engineer,2,0.0
+Data Pipeline Engineer,2,0.0
+Data Analyst Lead,2,0.0
+Autonomous Vehicle Technician,2,0.0
+Azure Data Engineer,2,0.0
+Marketing Data Analyst,2,0.0
+Master Data Specialist,2,0.0
+Compliance Data Analyst,2,0.0
+Business Intelligence Data Analyst,2,0.0
+Consultant Data Engineer,2,0.0
+Marketing Analytics Manager,2,0.0
+Big Data Architect,2,0.0
+Applied AI ML Lead,2,0.0
+Data Analytics Team Lead,2,0.0
+Data Product Analyst,2,0.0
+Manager Data Management,2,0.0
+Elasticsearch Administrator,2,0.0
+Business Intelligence Consultant,2,0.0
+Data Management Professional,2,0.0
+Power BI Architect,2,0.0
+AI Data Engineer,2,0.0
+Tech Lead Data,2,0.0
+Experienced Quantitative Strategist,2,0.0
+Data Management Expert,2,0.0
+Research Team Lead,2,0.0
+RPA Developer,2,0.0
+Alternance,2,0.0
+Data Scientist Manager,2,0.0
+Machine Learning Performance Engineer,2,0.0
+Data Quality Expert,2,0.0
+Salesforce Administrator,2,0.0
+Cheminformatics Scientist,2,0.0
+Data & Analytics Specialist,2,0.0
+Data Management Technician,2,0.0
+Postdoctoral Scholar,2,0.0
+Data Management Officer,2,0.0
+Cdd,2,0.0
+Apprentice,2,0.0
+Data Analysis Specialist,2,0.0
+Cloud Architect,2,0.0
+Principal Data Analyst,2,0.0
+Applied Research Scientist,2,0.0
+Data Governance Architect,2,0.0
+AI Engineering Manager,2,0.0
+Power BI Consultant,2,0.0
+Lead Data Management,2,0.0
+Machine Learning Tech Lead,2,0.0
+Data Management Coordinator,2,0.0
+Business Insights Manager,1,0.0
+Quantitative Risk Analyst,1,0.0
+Sales Data Analyst,1,0.0
+Platform Data Engineer,1,0.0
+Analytics Engineering Manager,1,0.0
+Director of Engineering,1,0.0
+AWS Data Architect,1,0.0
+Business Development Manager,1,0.0
+Technical Consultant,1,0.0
+BI Data Engineer,1,0.0
+Advanced Analytics Manager,1,0.0
+Fraud Data Analyst,1,0.0
+Deep Learning Researcher,1,0.0
+Backend Software Engineer,1,0.0
+Marketing Data Engineer,1,0.0
+Data Science Tech Lead,1,0.0
+Technical Project Manager,1,0.0
+Principal Data Architect,1,0.0
+AI Solutions Consultant,1,0.0
+Cloud Data Architect,1,0.0
+Staff Machine Learning Engineer,1,0.0
+Customer Success Manager,1,0.0
+Data Engineer 4,1,0.0
+IT Enterprise Data Architect,1,0.0
+Research Data Manager,1,0.0
+Lead AI Engineer,1,0.0
+AI Software Development Engineer,1,0.0
+Customer Success Engineer,1,0.0
+Data Scientist Expert,1,0.0
+Safety Data Management Specialist,1,0.0
+CRM Data Analyst,1,0.0
+Big Data Analyst,1,0.0
+LLM Engineer,1,0.0
+Quantitative Research Analyst,1,0.0
+People Data Analyst,1,0.0
+Network Engineer,1,0.0
+BI & Data Analyst,1,0.0
+Analytics Analyst,1,0.0
+Controls Engineer,1,0.0
+Marketing Data Scientist,1,0.0
+Quant Trader,1,0.0
+AI Engineering Lead,1,0.0
+Advanced Data Analyst,1,0.0
+Cientista de Dados,1,0.0
+Data Scientist Associate,1,0.0
+Data & Analytics Analyst,1,0.0

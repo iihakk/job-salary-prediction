@@ -1,0 +1,4 @@
+,eta_log,eta2_adj_log,n_categories
+employee_residence,0.3979,0.1572,93
+company_location,0.3933,0.1537,86
+residence|location (joint),0.4005,0.1582,190

@@ -1,0 +1,4 @@
+,pearson_raw,pearson_log,spearman,eta_log,exact_equal_%
+salary,0.3359,0.9335,0.9872,,94.9009
+salary_currency,,,,0.3734,
+salary_currency + salary + work_year (combined),,,,1.0,

@@ -1,0 +1,22 @@
+{
+  "strategy": "domain-based (round thresholds)",
+  "inner_edges_usd": [
+    100000,
+    150000,
+    200000
+  ],
+  "interval_rule": "[a, b) left-closed; outer edges -inf / +inf",
+  "class_ids": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "class_names": [
+    "Low",
+    "Lower-middle",
+    "Upper-middle",
+    "High"
+  ],
+  "chosen_on": "development data, work_year 2020-2024"
+}

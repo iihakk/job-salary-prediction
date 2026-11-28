@@ -1,0 +1,7 @@
+,value
+mismatched_rows,147.0
+rows_compared,123.0
+MAE_log_residence_median,0.511
+MAE_log_location_median,0.7379
+closer_to_residence,80.0
+closer_to_location,43.0

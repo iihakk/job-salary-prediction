@@ -1,0 +1,5 @@
+,value
+distinct feature vectors (dev),2818.0
+max R2 on log salary (dev),0.46
+max 4-class accuracy (dev),0.469
+accuracy of always predicting the largest class,0.3

@@ -1,0 +1,5 @@
+,work_year,experience_code,company_size_code,remote_ratio
+work_year,1.0,-0.0993,-0.0792,-0.1599
+experience_code,-0.0993,1.0,-0.0379,0.0824
+company_size_code,-0.0792,-0.0379,1.0,-0.0247
+remote_ratio,-0.1599,0.0824,-0.0247,1.0

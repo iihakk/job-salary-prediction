@@ -1,0 +1,18 @@
+\begin{tabular}{lllll}
+\toprule
+ & keep_drop & reason & evidence & later_treatment \\
+feature &  &  &  &  \\
+\midrule
+work_year & keep & Captures salary level over time; needed by the time-based design. & eta 0.0961; median 79,833 (2020) to 148,945 (2024) (Step 4); not leakage, not redundant (max assoc. 0.35 with job_title). & Numeric, scaled (fitted on train, Step 11). Not one-hot: 2025 would be an unseen category. \\
+experience_level & keep & Clear monotonic salary order. & eta 0.3836; Pearson (log) 0.3779; EN<MI<SE<EX in both splits (Step 4). & Ordinal EN=0<MI=1<SE=2<EX=3, then scaled (Step 11). \\
+employment_type & keep & Non-FT types earn clearly less; no reason to drop. & eta 0.0960; FT 99.53% of dev; PT/CT/FL medians far below FT (Step 4). & One-hot; rare types (FL) merged, final grouping in Step 10. Not scaled. \\
+job_title & keep & Strongest feature; text feature must be represented (professor's rule). & eta 0.4733; top-50 + Other keeps eta 0.4407 (Step 6). & Top-N (from train) + Other, one-hot; N and the 3 '&' spelling variants handled in Step 10. Not scaled. \\
+employee_residence & keep & Kept as the single country feature (see 7.2). & eta 0.3979 vs location 0.3933 (higher at every top-K); fewer 2024 values unseen in 2020-2023 (6 vs 10; 90 vs 112 rows); explains mismatched rows better (mean |log error| 0.5110 vs 0.7379). & Top-K (from train) + Other, one-hot; K chosen in Step 10. Not scaled. \\
+company_location & drop & Redundant with employee_residence. & Cramer's V 0.9229; 99.80% identical; joint eta +0.0026 over residence (Step 6); see 7.2. & - \\
+remote_ratio & keep & Non-monotonic but real effect (50% remote lowest). & eta 0.1143 vs |Pearson| 0.0591 (Step 6). & One-hot (0/50/100) rather than numeric. Not scaled. \\
+company_size & keep & Weak but not useless; S clearly lower; no methodological reason to drop. & eta 0.0780; dev medians S 75,648, M 148,000, L 138,200 (S clearly lower; L below M in dev). & Planned ordinal S=0<M=1<L=2 then scaled (Step 11); must be confirmed vs one-hot in Step 10 because M/L order is not monotonic in dev. \\
+salary & drop & Target leakage. & equal to target in 94.90% of dev rows; Pearson (log) 0.9335, Spearman 0.9872 >= 0.85. & - \\
+salary_currency & drop & Target leakage (conversion key). & eta alone 0.3734, but with salary + year eta = 1.0000. & - \\
+salary_in_usd & target & Prediction target. & - & Regression: log(salary_in_usd). Classification: salary classes (Step 8); continuous salary not a feature. \\
+\bottomrule
+\end{tabular}

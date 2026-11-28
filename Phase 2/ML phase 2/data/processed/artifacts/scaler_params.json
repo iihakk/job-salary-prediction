@@ -1,0 +1,18 @@
+{
+  "scaler": "sklearn.preprocessing.MinMaxScaler (feature_range=(0, 1))",
+  "columns": [
+    "work_year",
+    "experience_level"
+  ],
+  "min": {
+    "work_year": 2020.0,
+    "experience_level": 0.0
+  },
+  "max": {
+    "work_year": 2024.0,
+    "experience_level": 3.0
+  },
+  "n_samples_seen": 72719,
+  "fitted_on": "development data, work_year 2020-2024",
+  "not_scaled": "all one-hot columns (already 0/1)"
+}

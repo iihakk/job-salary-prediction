@@ -1,0 +1,4 @@
+top_N,rows_in_Other,Other_%,eta_topN,eta_topN_with_Other_split_by_family,gain,eta_family_within_Other
+20,11299,15.54,0.3971,0.4278,0.0307,0.3724
+50,4547,6.25,0.4407,0.4483,0.0077,0.2942
+100,1685,2.32,0.4555,0.46,0.0045,0.3448

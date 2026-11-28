@@ -1,0 +1,13 @@
+feature,min_rows_m,categories_kept,dev_rows_to_Other,dev_Other_%,eta_log,eta_all_categories
+job_title,20,123,1006,1.38,0.4592,0.4733
+job_title,30,114,1220,1.68,0.4574,0.4733
+job_title,50,79,2557,3.52,0.451,0.4733
+job_title,100,48,4744,6.52,0.4402,0.4733
+employee_residence,20,30,328,0.45,0.3922,0.3979
+employee_residence,30,26,425,0.58,0.3907,0.3979
+employee_residence,50,17,781,1.07,0.3871,0.3979
+employee_residence,100,11,1166,1.6,0.3834,0.3979
+employment_type,20,3,16,0.02,0.096,0.096
+employment_type,30,3,16,0.02,0.096,0.096
+employment_type,50,3,16,0.02,0.096,0.096
+employment_type,100,3,16,0.02,0.096,0.096

@@ -1,0 +1,6 @@
+,rows,percent
+employee_residence != company_location,157,0.1
+remote_ratio == 0 and residence != location,9,0.01
+employment_type != FT,904,0.6
+salary_currency != USD but company_location == US,149,0.1
+salary_currency == USD but company_location != US,7753,5.12

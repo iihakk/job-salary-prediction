@@ -1,0 +1,4 @@
+strategy,smallest_class_rows,smallest_class_%,normalised_entropy,eta_class_vs_log_salary,TVD_2020_23_vs_2024,rows_exactly_on_an_edge,round_edges
+equal-width,64,0.09,0.3819,0.6507,0.0537,0,False
+quantile,18142,24.95,1.0,0.9153,0.0518,142,False
+domain,15229,20.94,0.9939,0.9225,0.0507,2984,True

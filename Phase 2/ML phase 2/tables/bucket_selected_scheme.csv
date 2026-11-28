@@ -1,0 +1,5 @@
+class_id,class_name,range_usd,lower_inclusive,upper_exclusive
+0,Low,< 100k,,100000.0
+1,Lower-middle,100k-150k,100000.0,150000.0
+2,Upper-middle,150k-200k,150000.0,200000.0
+3,High,>= 200k,200000.0,

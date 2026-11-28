@@ -1,0 +1,14 @@
+\begin{tabular}{llrrrrr}
+\toprule
+ & method & raw_dev_categories & categories_kept & encoded_columns & dev_rows_in_Other & test2025_rows_in_Other \\
+feature &  &  &  &  &  &  \\
+\midrule
+work_year & numeric (unchanged) & 5 & NaN & 1 & NaN & NaN \\
+experience_level & ordinal EN=0<MI=1<SE=2<EX=3 & 4 & NaN & 1 & NaN & NaN \\
+employment_type & one-hot, dev categories >=30 rows + Other & 4 & 3.0000 & 4 & 16.0000 & 0.0000 \\
+job_title & one-hot, dev titles >=30 rows + Other & 289 & 114.0000 & 115 & 1220.0000 & 4429.0000 \\
+employee_residence & one-hot, dev countries >=30 rows + Other & 93 & 26.0000 & 27 & 425.0000 & 323.0000 \\
+remote_ratio & one-hot, fixed {0,50,100} & 3 & 3.0000 & 3 & NaN & NaN \\
+company_size & one-hot, fixed {S,M,L} & 3 & 3.0000 & 3 & NaN & NaN \\
+\bottomrule
+\end{tabular}

@@ -1,0 +1,4 @@
+subset,n,pearson,spearman
+all rows,151445,0.3204,0.9852
+USD rows,143173,1.0,1.0
+non-USD rows,8272,0.0186,0.7982

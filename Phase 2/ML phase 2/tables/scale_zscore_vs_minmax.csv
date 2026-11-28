@@ -1,0 +1,11 @@
+column,value,dev_rows,z_score_not_used,min_max_used
+work_year,2020,75,-8.13,0.0
+work_year,2021,218,-6.01,0.25
+work_year,2022,1661,-3.88,0.5
+work_year,2023,8524,-1.75,0.75
+work_year,2024,62241,0.37,1.0
+work_year,2025,0,2.5,1.25
+experience_level,0,6835,-2.22,0.0
+experience_level,1,21728,-0.77,0.33
+experience_level,2,42664,0.67,0.67
+experience_level,3,1492,2.12,1.0

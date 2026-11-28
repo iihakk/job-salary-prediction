@@ -1,0 +1,6 @@
+,salary_in_usd,log(salary_in_usd)
+mean,157527.4584,11.8569
+median,146100.0,11.892
+std,74150.7724,0.4867
+skewness,1.3467,-0.5023
+excess_kurtosis,4.6859,0.768

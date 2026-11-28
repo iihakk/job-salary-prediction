@@ -1,0 +1,5 @@
+candidate,decision,evidence
+same_country,rejected (Step 7),eta gain over residence +0.0013; only 0.20% of dev rows differ
+company_in_us / residence_in_us,rejected,identical to the US column of the residence one-hot (US is the most frequent residence)
+seniority keyword flag,rejected,eta 0.0249; 945 rows (1.30%); overlaps experience_level
+job_family,rejected,gain over top-N only +0.0077 (N=50) / +0.0045 (N=100); raising N 50->100 gives +0.0149 without hand-made rules

@@ -1,0 +1,35 @@
+# --- macOS ---
+.DS_Store
+
+# --- Editor settings (personal) ---
+.vscode/
+.idea/
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# --- Virtual environments / local secrets ---
+.venv/
+venv/
+env/
+.env
+
+# --- LaTeX build files (report/main.tex and report/references.bib stay tracked) ---
+*.aux
+*.log
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.out
+*.bbl
+*.blg
+*.toc
+*.lof
+*.lot
+*.bcf
+*.run.xml
+*.dvi
+*.xdv
+comment.cut

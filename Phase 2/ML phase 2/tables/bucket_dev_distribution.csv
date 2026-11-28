@@ -1,0 +1,13 @@
+strategy,class,range,dev_rows,dev_%
+equal-width,0,< 211.2k,58222,80.06
+equal-width,1,211.2k-407.5k,14050,19.32
+equal-width,2,407.5k-603.8k,383,0.53
+equal-width,3,>= 603.8k,64,0.09
+quantile,0,< 107k,18174,24.99
+quantile,1,107k-147.5k,18142,24.95
+quantile,2,147.5k-199.7k,18192,25.02
+quantile,3,>= 199.7k,18211,25.04
+domain,0,< 100k,15229,20.94
+domain,1,100k-150k,21832,30.02
+domain,2,150k-200k,17524,24.1
+domain,3,>= 200k,18134,24.94

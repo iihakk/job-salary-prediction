@@ -1,0 +1,417 @@
+\documentclass[sigconf]{acmart}
+
+\settopmatter{printacmref=false}
+\setcopyright{none}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+\acmConference[ML Course Project]{Phase II}{2026}{AUC}
+
+\graphicspath{{../figures/}}
+\usepackage{booktabs}
+\usepackage{xurl}
+\setlength{\emergencystretch}{2em}
+
+\begin{document}
+
+\title{Job Salary Prediction, Phase II: Data Preprocessing and Feature Analysis}
+
+\author{Abdulaziz Al-Haidary}
+\affiliation{%
+  \institution{School of Sciences and Engineering, The American University in Cairo}
+  \city{Cairo}
+  \country{Egypt}}
+\email{iihak@aucegypt.edu}
+
+\author{Wahiba Elhimer}
+\affiliation{%
+  \institution{School of Sciences and Engineering, The American University in Cairo}
+  \city{Cairo}
+  \country{Egypt}}
+\email{wahiba@aucegypt.edu}
+
+\begin{abstract}
+This report outlines Phase~II of our project for predicting the annual salary of AI, Machine Learning and Data Science jobs. The aijobs.net salary database has been selected as the source for our project. In addition to being free and publicly available via a GitHub repository, the salary database includes 151{,}445 entries across eleven columns and spans the period from 2020 to 2025. The years 2020 to 2024 represent our development sample and 2025 represents our test sample. Each decision made during the data preprocessing steps was based solely upon the development sample. There are no blank fields or invalid field entries within the dataset. Furthermore, no record entries were deleted prior to beginning the analysis. We dropped three of the eleven columns: two that reveal the target variable and one that duplicates another input column. Thus, there remain seven input features that are converted to 154 columns on a common scale of 0 to 1. One-hot encoding is used for the job title, which is our only text feature. Additionally, we provide a pretrained sentence embedding as an alternate method of converting the job title to numerical format. The output files contain either a logarithmic version of the salary target for regression or a four-class version of the salary target for classification. Rebalancing of the data did not occur.
+\end{abstract}
+
+\ccsdesc[500]{Computing methodologies~Supervised learning by regression}
+\ccsdesc[500]{Computing methodologies~Supervised learning by classification}
+
+\keywords{salary prediction, data preprocessing, feature analysis, data leakage, temporal split}
+
+\maketitle
+
+%======================================================================
+\section{Introduction}
+
+Understanding an anticipated salary for a position provides advantages to both job applicants and hiring organizations alike. We will determine an anticipated annual salary in U.S. Dollars for AI, Machine Learning and Data Science jobs using characteristics of each job, including job title, experience level and country.
+
+As requested in the feedback on Phase~I, we will frame our problem statement in two ways using identical characteristics. First, we will utilize a regression approach to forecast the logarithm of the annual salary. Second, we will employ a classification approach to forecast one out of four salary ranges (see Section~\ref{sec:classes}). The ability to attempt both regression and classification approaches allows us to evaluate both regression and classification models presented throughout the course.
+
+Phase~II is focused on preparing our data for these models. Specifically, we will describe our dataset, perform cleaning operations to prepare our data for evaluation, examine all of the individual variables, select our final variables and encode and scale those variables. No modeling activities will take place in this phase. Our data is separated by year. The first five years (2020 to 2024) constitute our \emph{development} sample while year 2025 constitutes our \emph{test} sample. By doing this we are attempting to simulate future usage of our model. Every determination (category lists, classification boundaries, scaler parameter values) described in this document was made on our development sample and subsequently applied identically to our test sample (year 2025).
+
+%======================================================================
+\section{Dataset}
+\label{sec:dataset}
+
+\subsection{Source}
+Our primary source of data is the anonymous salary survey at aijobs.net, which is published in a publicly accessible GitHub repository~\cite{foorilla2026salaries}. Specifically:
+\begin{itemize}
+  \item Repository: \url{https://github.com/foorilla/ai-jobs-net-salaries}
+  \item Raw CSV file: \url{https://raw.githubusercontent.com/foorilla/ai-jobs-net-salaries/refs/heads/main/salaries.csv}
+\end{itemize}
+Note: Because new data is added periodically (weekly), we downloaded a single copy of the raw CSV file on October 4, 2026 and utilized that copy for all subsequent analyses.
+
+Salaries included in the dataset range from \$15{,}000 to \$800{,}000 with a median value of \$146{,}100. The dataset contains 11 columns and 151{,}445 rows. Years included in the dataset are 2020 to 2025 inclusive.
+
+\subsection{Why This Dataset?}
+In Phase~I of this project we also examined a Kaggle dataset containing 5{,}000 records and 27 features~\cite{jain2026kaggle} but ultimately rejected it due to its entirely synthetic nature. We selected the aijobs.net data for several reasons: first and foremost it contains actual salaries rather than synthetic ones; secondly it is significantly larger than the other dataset (151{,}445 vs.\ 5{,}000 records); thirdly it covers a period of six years; finally it focuses on AI, Machine Learning and Data Science jobs.
+
+However, the aijobs.net dataset does possess several weaknesses. The main one is its low number of columns: 11 in total, of which only seven can be used as inputs. This is below the number of features recommended for the project.
+
+As stated in the Phase~I feedback from the instructor regarding this issue, we were permitted to continue working with this dataset despite its shortcomings. Additional weaknesses of this dataset include unverified salaries and the fact that nearly ninety percent (89.5\%) of the records come from the United States.
+
+\subsection{Columns and Split}
+A summary of the columns contained within the dataset along with their respective types and numbers of unique and missing values appears in Table~\ref{tab:columns}. The target column is designated as \texttt{salary\_in\_usd}. The number of records per year is shown in Table~\ref{tab:years}. The test set (78{,}726 records) is slightly larger than the development set (72{,}719), and most records from the development set belong to the year 2024 (85.6\%).
+
+\begin{table*}[t]
+  \caption{Columns of the snapshot (151{,}445 rows), with the number of unique and missing values.}
+  \label{tab:columns}
+  \small
+  \begin{tabular}{llrrll}
+    \toprule
+    Column & Type & Unique & Missing & Most frequent value (share) & Meaning \\
+    \midrule
+    work\_year & integer & 6 & 0 & 2025 (52.0\%) & year the salary was paid \\
+    experience\_level & ordinal & 4 & 0 & SE (57.8\%) & EN entry, MI mid, SE senior, EX executive \\
+    employment\_type & nominal & 4 & 0 & FT (99.4\%) & full-time, part-time, contract, freelance \\
+    job\_title & nominal (text) & 422 & 0 & Data Scientist (12.4\%) & role during the year \\
+    salary & integer & 12{,}308 & 0 & -- & gross salary in local currency (excluded) \\
+    salary\_currency & nominal & 26 & 0 & USD (94.5\%) & currency of \texttt{salary} (excluded) \\
+    salary\_in\_usd & integer & 13{,}580 & 0 & -- & salary converted to USD (\textbf{target}) \\
+    employee\_residence & nominal & 104 & 0 & US (89.5\%) & employee's country of residence \\
+    remote\_ratio & integer (0/50/100) & 3 & 0 & 0 (79.0\%) & share of remote work \\
+    company\_location & nominal & 97 & 0 & US (89.5\%) & country of the employer (excluded) \\
+    company\_size & ordinal (one-hot in final data) & 3 & 0 & M (97.3\%) & small, medium or large company \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+\begin{table}[t]
+  \caption{Rows and median \texttt{salary\_in\_usd} per year.}
+  \label{tab:years}
+  \footnotesize\setlength{\tabcolsep}{4pt}
+  \begin{tabular}{lrrl}
+    \toprule
+    Year & Rows & Median (USD) & Split \\
+    \midrule
+    2020 & 75 & 79{,}833 & development \\
+    2021 & 218 & 83{,}872 & development \\
+    2022 & 1{,}661 & 131{,}300 & development \\
+    2023 & 8{,}524 & 145{,}000 & development \\
+    2024 & 62{,}241 & 148{,}945 & development \\
+    2025 & 78{,}726 & 145{,}100 & test \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+%======================================================================
+\section{Cleaning}
+\label{sec:audit}
+
+\subsection{Missing and Invalid Values}
+The dataset has no missing values and no empty text values (we made sure that the country code \texttt{NA}, Namibia, is not read as missing). All categorical columns contain only their expected values, all years are between 2020 and 2025, and no salary is zero or negative. Two job titles also appear with an ``\&'' spelling (``BI \& Data Analyst'' and ``Data \& Analytics Specialist'', 3 rows in total). We mapped them to their usual spelling, and this is the only change we made to the values.
+
+\subsection{Duplicate Rows}
+\label{sec:duplicates}
+There are 79{,}532 duplicate entries, or 52.5 percent of total rows. No unique identifier was provided for respondents, and there are only five thousand six hundred thirty-nine (5{,}639) different combinations across the eight non-salary columns, so different respondents can easily give identical answers. In addition, we found that ninety-seven percent (97.0\%) of all rows, almost all of them from 2022 onwards, come in sequential pairs with the same job characteristics, where the first row has the higher salary and the next row the lower one. This resembles the two ends of a salary range. We could not determine whether these rows represented duplicate errors or legitimate responses, and removing the identical duplicate rows would delete more than half (52.5\%) of our original dataset and cause the median salary to drop from \$146{,}100 to \$138{,}750. Therefore, we elected to retain all of the rows.
+
+\subsection{Outlier Rows}
+\label{sec:outliers}
+Since the only continuous variable available in our dataset is \texttt{salary\_in\_usd}, we used the interquartile range (IQR) rule with a factor of 1.5 on the log-transformed salary of the development data. This gave us lower and upper bounds of 41{,}965 and 509{,}178 dollars respectively and flagged 2{,}647 rows, approximately one point seven percent (1.7\%) of all rows. Most of these outliers can be accounted for: seventy-four point four percent (74.4\%) of the lowest values occur outside of the United States and forty-eight point eight percent (48.8\%) represent employees who are classified as entry-level. Conversely, approximately ninety percent (90.2\%) of the highest values occur in the United States and consist primarily of individuals in high-paying positions. All of the reported salaries fall into a reasonable and logical range (\$15{,}000 to \$800{,}000), therefore we retained all of the rows. Using the log-transformation of our target variable will further reduce the effects of extreme values.
+
+%======================================================================
+\section{Feature Analysis}
+\label{sec:features}
+
+All statistics shown in this section utilize the entire snapshot unless otherwise specified. All decisions are based upon analysis utilizing the development data.
+
+\subsection{Target Variable}
+\texttt{salary\_in\_usd} has an average of 157{,}527, a median of 146{,}100, and a standard deviation of 74{,}151. Furthermore, it is right-skewed (skewness 1.35), which indicates that there is a long upper tail of values (see Figure~\ref{fig:target}). Upon taking the natural logarithm of our target variable, we find that the skewness drops to $-0.50$, which is much closer to symmetric. Therefore we use the log-transformed version of our target variable for regression. The median salary for both splits is very similar: 147{,}500 and 145{,}100.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.75\textwidth]{feat_target_distribution.png}
+  \caption{Distribution of the target: raw \texttt{salary\_in\_usd} (left) and its natural log (right).}
+  \label{fig:target}
+  \Description{The raw salary histogram is right-skewed with a long tail to 800k. The log histogram is roughly bell-shaped with a slightly longer left tail.}
+\end{figure*}
+
+\subsection{Variables with Few Categories}
+Table~\ref{tab:lowcard} presents the frequency distributions for each of these variables. Figure~\ref{fig:lowcard} illustrates the relationship between the categories and salary.
+\begin{itemize}
+  \item \textbf{Experience Level.} The median salary increases steadily from Entry Level (\$86{,}600) to Executive (\$189{,}370).
+  \item \textbf{Company Size.} Almost every row is for medium-sized companies. Small companies generally pay less (median \$75{,}000) than their counterparts in medium- and large-size companies.
+  \item \textbf{Employment Type.} Approximately ninety-nine percent (99.4\%) of all rows indicate that the respondent is employed full time and those in other employment arrangements earn significantly less.
+  \item \textbf{Remote Ratio.} Jobs that are either fully on-site or fully remote tend to have very similar median salaries; however, jobs that are hybrids tend to have significantly lower median salaries (\$69{,}999). Thus, the relationship between remote ratio and salary is not monotonic.
+  \item \textbf{Work Year.} Median salaries increased substantially from approximately \$80k in 2020 and 2021 to \$145k in 2023 and then plateaued (see Table~\ref{tab:years}).
+\end{itemize}
+
+\begin{table}[t]
+  \caption{Distribution of the low-cardinality features (151{,}445 rows) and median \texttt{salary\_in\_usd} per category.}
+  \label{tab:lowcard}
+  \footnotesize\setlength{\tabcolsep}{4pt}
+  \begin{tabular}{llrrr}
+    \toprule
+    Feature & Category & Rows & Share (\%) & Median (USD) \\
+    \midrule
+    experience\_level & EN & 13{,}663 & 9.0 & 86{,}600 \\
+     & MI & 46{,}128 & 30.5 & 130{,}000 \\
+     & SE & 87{,}491 & 57.8 & 161{,}000 \\
+     & EX & 4{,}163 & 2.7 & 189{,}370 \\
+    \midrule
+    company\_size & S & 217 & 0.1 & 75{,}000 \\
+     & M & 147{,}302 & 97.3 & 146{,}400 \\
+     & L & 3{,}926 & 2.6 & 149{,}800 \\
+    \midrule
+    employment\_type & FT & 150{,}541 & 99.4 & 147{,}000 \\
+     & PT & 421 & 0.3 & 60{,}000 \\
+     & CT & 467 & 0.3 & 107{,}712 \\
+     & FL & 16 & 0.01 & 50{,}000 \\
+    \midrule
+    remote\_ratio & 0 & 119{,}570 & 79.0 & 147{,}000 \\
+     & 50 & 329 & 0.2 & 69{,}999 \\
+     & 100 & 31{,}546 & 20.8 & 145{,}000 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.76\textwidth]{feat_lowcard_boxplots.png}
+  \caption{\texttt{salary\_in\_usd} by category for the low-cardinality features (outlier points hidden, whiskers at 1.5 IQR).}
+  \label{fig:lowcard}
+  \Description{Box plots. Salary increases from EN to EX; small companies pay less than medium and large; full-time pays more than part-time, contract and freelance; 50 percent remote is lowest; salaries rise from 2020 to 2023 and then level off.}
+\end{figure*}
+
+\subsection{Job Title \& Country}
+\texttt{job\_title} is a short-text field containing 422 distinct job titles. The ten most frequent job titles account for nearly seven out of ten (69.3\%) of all rows, whereas 259 job titles have fewer than thirty (30) associated rows. As illustrated in Figure~\ref{fig:titles}, job titles can be used to distinguish between various levels of salary: among job titles having at least thirty (30) associated rows, the median salary ranges from \$47{,}500 (Research Assistant) to \$240{,}000 (Engineering Manager).
+
+\texttt{employee\_residence} (104 countries) and \texttt{company\_location} (97 countries) are both predominantly U.S.-based (89.5\%). The median salary for U.S.-based employees is approximately \$151k, whereas non-U.S. employees have a median salary of approximately \$89k. Employee residence and company location share the same values for all but 157 rows.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{feat_job_title_top15_boxplot.png}
+  \caption{\texttt{salary\_in\_usd} for the 15 most frequent job titles.}
+  \label{fig:titles}
+  \Description{Horizontal box plots. Machine Learning Engineer, Research Scientist and Software Engineer have the highest medians; Data Analyst and Analyst the lowest.}
+\end{figure}
+
+\subsection{Relationship Between Features \& Label}
+\label{sec:assoc}
+To evaluate how closely each feature is related to the log salary on the development data (see Figure~\ref{fig:eta}), we utilized the correlation ratio $\eta$. $\eta$ is a value ranging from 0 to 1 indicating how much of the variability in salary is explained by the categories of a feature. The job title had the greatest association with log salary ($\eta=0.47$), followed by employee residence ($\eta=0.40$) and company location ($\eta=0.39$), and finally experience level ($\eta=0.38$). Associations were weaker for remote ratio ($\eta=0.11$), work year ($\eta=0.10$), employment type ($\eta=0.10$), and company size ($\eta=0.08$).
+
+Table~\ref{tab:corr} provides both Pearson's $r$ and Spearman's $\rho$ for the numeric and ordered variables. With regard to experience level, both correlations are very close to $\eta$; thus a single ordinal variable will capture its impact. Correlations for remote ratio and company size are much smaller than $\eta$, because neither exhibits a linear relationship with salary.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{assoc_feature_label_eta.png}
+  \caption{Correlation ratio $\eta$ between each feature and log salary (development data), compared with the 0.85 leakage threshold.}
+  \label{fig:eta}
+  \Description{Horizontal bars. Job title 0.473, employee residence 0.398, company location 0.393, experience level 0.384, remote ratio 0.114, work year 0.096, employment type 0.096, company size 0.078. All are far below the dashed line at 0.85.}
+\end{figure}
+
+\begin{table}[t]
+  \caption{Correlation with log salary for the numeric and ordered features (development data), next to $\eta$.}
+  \label{tab:corr}
+  \footnotesize\setlength{\tabcolsep}{4pt}
+  \begin{tabular}{lrrr}
+    \toprule
+    Feature & Pearson & Spearman & $\eta$ \\
+    \midrule
+    experience\_level & 0.38 & 0.35 & 0.38 \\
+    remote\_ratio & $-0.06$ & $-0.06$ & 0.11 \\
+    work\_year & 0.08 & 0.04 & 0.10 \\
+    company\_size & 0.01 & 0.01 & 0.08 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\textbf{Leakage.}\label{sec:leakage} For the project, we had the rule that we drop a feature if its association with the label is 0.85 or above. There aren't even any of the eight candidate features within spitting distance. \texttt{salary\_currency} and \texttt{salary} are a different story: \texttt{salary} equals \texttt{salary\_in\_usd} 94.9\% of the time in development, and using \texttt{salary\_currency} along with \texttt{salary} and the year yields the target exactly. Without already knowing the salary, we wouldn't know either of these columns. Therefore, we dropped both.
+
+\textbf{Redundancy.} \texttt{employee\_residence} and \texttt{company\_location} have the same value in 99.8\% of the development rows (bias-corrected Cram\'er's $V=0.92$). If you keep both of those, you're essentially adding almost the same columns twice. Therefore, we kept residence since it has a slightly greater association with salary and dropped location.
+
+%======================================================================
+\section{Classification Target}
+\label{sec:classes}
+
+In order to create the classification target, the \texttt{salary\_in\_usd} column was turned into a salary class. We looked at how we could create four classes by comparing three methods, with all edges learned on the development data (see Table~\ref{tab:bins}): equally spaced ranges, quartiles and rounded thresholds at \$100k, \$150k and \$200k. Since the long upper tail places 80.1\% of the development rows in the lowest class, equally spaced bins don't work. Quartiles and rounded thresholds produce classes of similar sizes that remain very much the same for 2025.
+
+Since we want to make sure our classes are easy to understand and won't change when we update our dataset, we went with rounded thresholds. In addition, the classes fit the levels of experience: the median entry-level salary was less than \$100k; the median mid-level salary was between \$100k and \$150k; the median senior and executive salaries were between \$150k and \$200k. The four classes are: Low ($<$\$100k); Lower-middle (\$100k to $<$\$150k); Upper-middle (\$150k to $<$\$200k) and High ($\geq$\$200k). A salary on an edge goes to the higher class.
+
+We didn't rebalance the data. We did not oversample or undersample any rows; therefore, the class percentages are based on what the static edges created on the original rows.
+
+\begin{table*}[t]
+  \caption{Class shares for the three binning strategies. Edges were learned on 2020--2024 and applied unchanged to 2025.}
+  \label{tab:bins}
+  \small
+  \begin{tabular}{lllll}
+    \toprule
+    Strategy & Edges (USD) & Class shares 2020--2024 (\%) & Class shares 2025 (\%) & Largest change \\
+    \midrule
+    Equal-width & 211{,}250 / 407{,}500 / 603{,}750 & 80.1 / 19.3 / 0.5 / 0.1 & 80.2 / 18.9 / 0.7 / 0.1 & 0.4 points \\
+    Quantile & 107{,}000 / 147{,}500 / 199{,}700 & 25.0 / 24.9 / 25.0 / 25.0 & 26.1 / 24.8 / 24.9 / 24.2 & 1.1 points \\
+    Domain-based & 100{,}000 / 150{,}000 / 200{,}000 & 20.9 / 30.0 / 24.1 / 24.9 & 21.9 / 29.9 / 24.0 / 24.2 & 1.0 points \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+%======================================================================
+\section{Final Features and Preprocessing}
+\label{sec:selection}
+
+\subsection{Final Feature List}
+Table~\ref{tab:final} shows the decision for every column and why each of the final feature columns can potentially impact salary. We eliminated three columns: \texttt{salary} and \texttt{salary\_currency} (leakage) and \texttt{company\_location} (redundant). We still kept the four weakly associated features, since none of them leaks the target or replicates another feature and each of them has some obvious impact on salary (Table~\ref{tab:lowcard}).
+
+We also tried the new features that we suggested in Phase~I: a same-country flag, a US indicator and a job-family grouping of titles. Since each of these features only repeats information that was already provided in the existing columns, we chose not to add them.
+
+\begin{table*}[t]
+  \caption{Final feature decisions and why each feature is relevant to salary.}
+  \label{tab:final}
+  \small
+  \begin{tabular}{llp{7.9cm}p{4.3cm}}
+    \toprule
+    Column & Decision & Why it can affect salary & Evidence (development data) \\
+    \midrule
+    work\_year & keep & pay levels change over time with inflation and demand for AI skills & median 79{,}833 (2020) to 148{,}945 (2024); $\eta=0.10$ \\
+    experience\_level & keep & more experienced staff take more responsibility and are paid more & $\eta=0.38$; increases from EN to EX \\
+    employment\_type & keep & part-time, contract and freelance work are paid differently from full-time jobs & $\eta=0.10$; non-FT medians much lower \\
+    job\_title & keep & roles need different skills and have different market demand & $\eta=0.47$ (strongest) \\
+    employee\_residence & keep & cost of living and local job markets differ by country, and pay often follows where the employee lives & $\eta=0.40$ \\
+    remote\_ratio & keep & remote and hybrid arrangements can change how pay is set & $\eta=0.11$; hybrid lowest \\
+    company\_size & keep & larger companies often have bigger budgets and formal pay scales & $\eta=0.08$; small companies lowest \\
+    company\_location & drop & -- & redundant with residence: $V=0.92$, 99.8\% equal \\
+    salary & drop & -- & leakage: equals the target in 94.9\% of rows \\
+    salary\_currency & drop & -- & leakage: with salary and year gives the target exactly \\
+    salary\_in\_usd & target & -- & log for regression; salary class for classification \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+\subsection{Encoding}
+We developed the category lists from the development data and applied them directly to 2025 without changing anything (see Table~\ref{tab:encoding}).
+\begin{itemize}
+  \item \textbf{Job title, residence and employment type:} these are one-hot encoded, so every category is represented as a binary feature. Categories receive their own feature column only if there are at least thirty development rows representing that category. Any other values, including values appearing for the first time in 2025, are represented as ``Other''. Thus, we represent 114 titles (98.3\% of the development rows) and 26 countries (99.4\%).
+  \item \textbf{Experience level:} we coded experience levels as ordered numbers (EN=0 through EX=3) since the median salary increases monotonically with experience level.
+  \item \textbf{Company size and remote ratio:} these are also one-hot encoded since the relationship between these categories and salary is not monotonic.
+  \item \textbf{Work year:} we left this variable as a number.
+\end{itemize}
+
+\begin{table}[t]
+  \caption{Encoding of the seven features (category lists learned on 2020--2024).}
+  \label{tab:encoding}
+  \small
+  \begin{tabular}{lp{3.4cm}r}
+    \toprule
+    Feature & Encoding & Columns \\
+    \midrule
+    work\_year & numeric & 1 \\
+    experience\_level & ordinal EN=0 $<$ MI=1 $<$ SE=2 $<$ EX=3 & 1 \\
+    employment\_type & one-hot: FT, PT, CT, Other (FL) & 4 \\
+    job\_title & one-hot: 114 titles + Other & 115 \\
+    employee\_residence & one-hot: 26 countries + Other & 27 \\
+    remote\_ratio & one-hot: 0, 50, 100 & 3 \\
+    company\_size & one-hot: S, M, L & 3 \\
+    \midrule
+    Total & & 154 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Job Title Embeddings}
+\label{sec:embedding}
+Job title is our single text variable. As such, one-hot encoding represents all titles independently of one another, and a title that appears for the first time in 2025 can only go to the ``Other'' category (5.6\% of the rows for 2025). An embedding model produces a vector representation of text where texts that mean similar things get vector representations that are similar. Given that our titles are only 2.7 words long on average and use 143 different words, training Word2Vec~\cite{mikolov2013efficient} or Doc2Vec~\cite{le2014distributed} on our own titles is unrealistic. We therefore used a pretrained sentence embedding model that returns 384 values per title, all-MiniLM-L6-v2~\cite{reimers2019sentence}. This model was left untouched so nothing from 2025 could leak into it.
+
+The nearest titles look reasonable: e.g., for ``Machine Learning Engineer'', the nearest neighbor is ``Machine Learning Research Engineer''. As an additional validation, we assumed that each of the 114 titles we kept was new and estimated its median salary from the most similar other title. These estimates are typically within 12\% of reality, while without title information they are within 22\%. We keep the one-hot columns as our main encoding, and we also created a second version of the title feature using the embedding itself (423 feature columns instead of 154) so we could easily compare performance in Phase~III.
+
+\subsection{Scaling}
+\label{sec:scaling}
+We chose how to scale each of the numeric columns based upon their distributions. The techniques covered in the course are:
+\begin{itemize}
+  \item Standard (z) scaling: suitable for nearly normal distributions.
+  \item Min-max scaling: useful for variables that take values within a fixed range (e.g., years).
+  \item Log scaling: useful for extremely large variables with long tails (e.g., high-end salaries).
+\end{itemize}
+Our choices were:
+\begin{itemize}
+  \item \textbf{Target:} log (see Figure~\ref{fig:target}), due to large values and a long right tail.
+  \item \textbf{Work year and experience level:} min-max. Neither is a bell shape (as shown in Table~\ref{tab:scaler}), both take a few values in a fixed range, and 85.6\% of development rows have the same year. Z-scaling would give 2020 a value of $-8.13$. Min-max scaling preserves equal spacing between values, and maps both onto $[0,1]$.
+  \item \textbf{One-hot columns:} unchanged, as they are already binary.
+\end{itemize}
+After scaling, all 154 feature columns of the development dataset lie in the range $[0,1]$, which prevents any single column from being weighted disproportionately greater than others simply based on its range. We used scikit-learn's MinMaxScaler~\cite{pedregosa2011scikit}. The min and max for each column came from the development data. Therefore, for every row from 2025, \texttt{work\_year} = 1.25.
+
+\begin{table}[t]
+  \caption{The two ordered columns in the development data (skewness $-3.12$ and $-0.79$): share of rows per value, and the value under both scalers.}
+  \label{tab:scaler}
+  \footnotesize\setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{lrrrrrr}
+    \toprule
+    \textbf{work\_year} & 2020 & 2021 & 2022 & 2023 & 2024 & (2025) \\
+    \midrule
+    Share of rows (\%) & 0.1 & 0.3 & 2.3 & 11.7 & 85.6 & -- \\
+    Standard (not used) & $-8.13$ & $-6.01$ & $-3.88$ & $-1.75$ & 0.37 & 2.50 \\
+    Min-max (used) & 0 & 0.25 & 0.50 & 0.75 & 1 & 1.25 \\
+    \midrule
+    \textbf{experience\_level} & EN & MI & SE & EX & & \\
+    \midrule
+    Share of rows (\%) & 9.4 & 29.9 & 58.7 & 2.1 & & \\
+    Standard (not used) & $-2.22$ & $-0.77$ & 0.67 & 2.12 & & \\
+    Min-max (used) & 0 & 0.33 & 0.67 & 1 & & \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+%======================================================================
+\section{Final Datasets}
+\label{sec:final}
+
+The final datasets were generated by a script called \texttt{preprocess.py} located in the directory \texttt{src/}. Another script titled \texttt{title\_embeddings.py} generates the title embeddings. A summary of the final datasets appears in Table~\ref{tab:datasets}. Because no rows were removed during this process, the development set contains 72{,}719 rows and the test set has 78{,}726. The regression datasets contain all 154 feature columns along with the log salary and \texttt{salary\_in\_usd} (the latter is retained solely to allow reporting errors in terms of dollars). The classification datasets contain all 154 feature columns along with the class label. The GitHub repository of the project is:\\
+\mbox{\url{https://github.com/iihakk/job-salary-prediction}}
+
+\begin{table}[t]
+  \caption{Final datasets and class counts. Every file has the same 154 feature columns.}
+  \label{tab:datasets}
+  \footnotesize\setlength{\tabcolsep}{4pt}
+  \begin{tabular}{lrr}
+    \toprule
+    & Development & Test \\
+    & 2020--2024 & 2025 \\
+    \midrule
+    Rows & 72{,}719 & 78{,}726 \\
+    Columns (regression file) & 156 & 156 \\
+    Columns (classification file) & 156 & 156 \\
+    Median salary (USD) & 147{,}500 & 145{,}100 \\
+    Mean log salary & 11.86 & 11.85 \\
+    \midrule
+    Low ($<$100k) & 15{,}229 (20.9\%) & 17{,}235 (21.9\%) \\
+    Lower-middle (100--150k) & 21{,}832 (30.0\%) & 23{,}577 (29.9\%) \\
+    Upper-middle (150--200k) & 17{,}524 (24.1\%) & 18{,}895 (24.0\%) \\
+    High ($\geq$200k) & 18{,}134 (24.9\%) & 19{,}019 (24.2\%) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+We verified that each file contained the exact same feature columns and no missing values, that none of the feature columns were derived from salary (to avoid leakage), and that recalculating the preprocessing after modifying every 2025 value resulted in identical parameters. There is one property relevant to future phases: although the development set contains 72{,}719 rows, there are only 2{,}818 unique combinations of features across all of those rows. Thus, many rows represent jobs with exactly the same features but different salaries. This places limits on how effectively any model may fit the data.
+
+%======================================================================
+\section{Conclusion}
+
+In Phase~II we prepared the aijobs.net salary data for modeling through a time-based split and by making all decisions regarding feature selection and encoding based solely on development data. Since the data was complete and valid, no rows were removed. Of all available features, job title, country and level of experience are those most closely related to salary. We eliminated two columns due to leakage and one due to redundancy and decided to retain seven features overall. We transformed these seven features into 154 total feature columns on a 0-to-1 scale using one-hot encoding, with pretrained title embeddings as an alternative. Ultimately, our datasets consist of a regression target represented by log-salary and a four-class target for classification.
+
+Limitations exist primarily around the small number of features, uncertainty surrounding accuracy of reported salaries, a substantial proportion of U.S.-based records and duplicated rows, and changing job titles over time (i.e., 5.6\% of the 2025 rows fall into the ``Other'' category).
+
+\section*{AI Usage Disclosure}
+Claude~\cite{anthropic2026claude} has been used to assist in preparing this phase. It was used in code, preparing plots, and tables.
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references}
+
+\end{document}

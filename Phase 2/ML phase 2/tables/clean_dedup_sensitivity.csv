@@ -1,0 +1,3 @@
+version,rows,train_rows,test_rows,median,mean,std_log,skew_log,train_median,test_median
+all rows (retained),151445,72719,78726,146100.0,157527.46,0.4867,-0.5023,147500.0,145100.0
+deduplicated,71913,33631,38282,138750.0,151161.25,0.5226,-0.4295,139400.0,138000.0

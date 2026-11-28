@@ -1,0 +1,12 @@
+,dtype,n_unique,n_missing
+work_year,int64,6,0
+experience_level,object,4,0
+employment_type,object,4,0
+job_title,object,422,0
+salary,int64,12308,0
+salary_currency,object,26,0
+salary_in_usd,int64,13580,0
+employee_residence,object,104,0
+remote_ratio,int64,3,0
+company_location,object,97,0
+company_size,object,3,0

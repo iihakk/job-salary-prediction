@@ -1,0 +1,4 @@
+column,n_unique,top1_share_%,top10_share_%,top20_share_%,values_with_1_row,values_with_<10_rows,values_with_<30_rows,rows_in_values_<30
+job_title,422,12.38,69.31,80.75,46,172,259,1978
+employee_residence,104,89.48,98.31,99.25,14,53,73,520
+company_location,97,89.52,98.36,99.28,11,47,66,491

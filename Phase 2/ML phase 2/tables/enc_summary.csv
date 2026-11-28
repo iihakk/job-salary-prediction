@@ -1,0 +1,8 @@
+feature,method,raw_dev_categories,categories_kept,encoded_columns,dev_rows_in_Other,test2025_rows_in_Other
+work_year,numeric (unchanged),5,,1,,
+experience_level,ordinal EN=0<MI=1<SE=2<EX=3,4,,1,,
+employment_type,"one-hot, dev categories >=30 rows + Other",4,3.0,4,16.0,0.0
+job_title,"one-hot, dev titles >=30 rows + Other",289,114.0,115,1220.0,4429.0
+employee_residence,"one-hot, dev countries >=30 rows + Other",93,26.0,27,425.0,323.0
+remote_ratio,"one-hot, fixed {0,50,100}",3,3.0,3,,
+company_size,"one-hot, fixed {S,M,L}",3,3.0,3,,
