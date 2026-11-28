@@ -1,0 +1,50 @@
+# macOS, editors
+.DS_Store
+.vscode/
+.idea/
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+
+# LaTeX build files
+*.aux
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.out
+*.bbl
+*.blg
+*.toc
+*.xdv
+
+# run logs
+logs/
+*.log
+
+# archives (their contents are already in the folders)
+*.zip
+*.git-backup/
+
+# drafts and working notes
+Phase 1/Proposed Approach.txt
+Phase 1/Phase 1 - Wahiba first draft.pdf
+Phase 2/drafts/
+Phase 2/ML phase 2/report/main_long.*
+Phase 2/ML phase 2/report/main_short_v1.tex
+Phase 3/professor_dataset_email.txt
+Phase 3/report/Phase3_*.txt
+Phase 4/report/long_version/
+Phase 4/report/Phase4_prose*.txt
+Phase 5/report/_orig_tex/
+Phase 5/report/Phase5_prose*.txt
+Phase 5/report/prose.py
+
+# Phase 5 runtime state (the server creates these on first start)
+Phase 5/registry/
+Phase 5/server/salary.db*
+Phase 5/submission/Phase5_source_code/
