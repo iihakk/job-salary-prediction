@@ -1,0 +1,6 @@
+{"what": "The first two retraining runs on replayed real salaries, made during development with the feedback check of the Phase IV design (candidate R2 on the held-out feedback must not be lower than the served model's). Both candidates were refused. Recorded from the server's event stream on 2026-11-27 (Phase IV network settings).",
+ "runs": [
+  {"time": "19:51", "feedback_train": 801, "feedback_holdout": 200, "check_r2": 0.4145, "check_r2_served": 0.4154,
+   "feedback_r2": 0.4239, "feedback_r2_served": 0.4406, "feedback_mae_usd": 52864, "feedback_mae_usd_served": 52496, "decision": "rejected"},
+  {"time": "19:52", "feedback_train": 800, "feedback_holdout": 200, "check_r2": 0.4129, "check_r2_served": 0.4154,
+   "feedback_r2": 0.4110, "feedback_r2_served": 0.4164, "feedback_mae_usd": 56047, "feedback_mae_usd_served": 55938, "decision": "rejected"}]}
