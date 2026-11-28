@@ -1,0 +1,53 @@
+{
+ "name": "reg_bagging_linear",
+ "family": "ensemble",
+ "task": "regression",
+ "features": "onehot",
+ "note": "",
+ "grid": {
+  "n_estimators": [
+   50
+  ]
+ },
+ "cv_rows": 57530,
+ "cv_seconds": 22.3,
+ "cv": [
+  {
+   "params": {
+    "n_estimators": 50
+   },
+   "cv_mean": 0.39846106709094886,
+   "cv_std": 0.008637274797414411,
+   "cv_folds": [
+    0.41461263449064145,
+    0.3907278771232958,
+    0.3990694546425829,
+    0.3963168452774335,
+    0.39157852392079073
+   ],
+   "fit_seconds_per_fold": 21.814087247848512
+  }
+ ],
+ "best_params": {
+  "n_estimators": 50
+ },
+ "cv_best_mean": 0.39846106709094886,
+ "cv_best_std": 0.008637274797414411,
+ "cv_best_folds": [
+  0.41461263449064145,
+  0.3907278771232958,
+  0.3990694546425829,
+  0.3963168452774335,
+  0.39157852392079073
+ ],
+ "train_score": 0.40262235323311346,
+ "fit_seconds": 15.52,
+ "predict_seconds": 0.11,
+ "test": {
+  "r2": 0.3928062058822953,
+  "rmse_log": 0.4098679266809643,
+  "rmse_usd": 67107.0681590381,
+  "binned_accuracy": 0.40214141695056665,
+  "binned_within_one": 0.8873670305221442
+ }
+}

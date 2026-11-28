@@ -1,0 +1,93 @@
+\begin{table*}
+  \caption{Regression models (target: log salary), sorted by CV $R^2$ (mean $\pm$ standard deviation over the 5 folds). RMSE is in thousands of dollars. Binned acc.: class accuracy of the predicted salary. $^\dagger$\,Settings searched on a 10{,}000-row subset.}
+  \label{tab:reg}
+  \small
+  \input{../tables/tab_regression.tex}
+\end{table*}
+
+\begin{table*}
+  \caption{Classification models (4 salary classes), sorted by CV accuracy. Within one: the prediction is at most one class away from the correct class. AUC: macro one-vs-rest ROC AUC. $^\dagger$\,Settings searched on a 10{,}000-row subset.}
+  \label{tab:cls}
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \input{../tables/tab_classification.tex}
+\end{table*}
+
+\section{Models}
+\label{sec:models}
+Tables~\ref{tab:reg} and~\ref{tab:cls} show the setting chosen for each model and its respective scores.
+
+\paragraph{Linear and Logistic Regression.}
+Linear regression is solved using least squares with a pseudoinverse, since the one-hot encoding of the groups makes $X^\top X$ singular, and it does not require tuning. In contrast, logistic regression is the one-vs-all version without regularization and was trained using stochastic gradient ascent (Lec.~5). The most important hyperparameter for the model was the learning rate: $\eta = 0.001$ had a cross-validation score of .44, while $\eta = 0.1$ produced a CV score of only .41. Also, solving the same model exactly resulted in the same CV score (.44), which means that the stochastic gradient ascent algorithm did reach the maximum of the likelihood. The test results were an $R^2$ of .39 (linear) and an accuracy of .45 (logistic). Both models can be trained in seconds. Each model has coefficients where each is a separate additive effect of one category. As such, both of these models have very easy explanations. However, their biggest limitation is that the additive effects do not combine. For example, a senior title in one country only gets the senior effect plus the country effect; it is not going to get an extra effect of its own for that combination.
+
+\paragraph{Perceptron.}
+One-vs-all perceptrons~\cite{rosenblatt1958perceptron} trained using the Lec.~6 rule are the worst classifier we trained: test result .363, with the largest spread across folds ($\pm .016$). The Lec.~6 rule only converges when the classes are linearly separable. In our data, since some of the rows have the same values but different classes, the perceptron will continue to update forever, and the weights it finally obtains will depend on when it stops and on the last mistakes it saw. Thus, it is not appropriate for this type of problem.
+
+\paragraph{KNN.}
+We tested $k$ ranging from 5 to 100 using Euclidean, Manhattan and cosine distance~\cite{cover1967nearest}. The best results came when $k = 25$ was used with cosine distance for regression, and $k = 50$ with Manhattan distance for classification. Overall, KNN is our worst regression model (test $R^2 = 0.334$), and one of our weakest classification models (.417). Since there are seven categorical features in this dataset, the distance will have a limited number of possible values. Therefore, thousands of rows may be identical in terms of distance, so the ``closest'' neighbors are somewhat arbitrary. Additionally, since KNN compares every prediction to all of the training rows (from 11 to 15 seconds for the test set), this is a limitation on a server.
+
+\paragraph{Decision Trees.}
+We implemented two versions of decision tree models (ID3~\cite{quinlan1986induction} and C4.5~\cite{quinlan1993c45}) similar to those covered in Lecture~9 and Lecture~10. Both use one branch per value for categorical variables, and reduced-error pruning based upon 20 percent of the training data. CART~\cite{breiman1984cart} uses binary splits on the one-hot columns.
+\begin{itemize}
+  \item \textbf{Split Criterion.} ID3's information gain identifies job title as the root (132 branches), which is due to a bias toward many-valued features, as discussed in class. On the other hand, C4.5's gain ratio identifies country instead (28 branches).
+  \item \textbf{Pruning.} At a minimum split of twenty, pruning reduced the number of leaves in ID3 from 2{,}748 to 1{,}052, and in C4.5 from 2{,}744 to 968. Pruning also increased the cross-validation accuracy for both ID3 (0.422 $\to$ 0.426) and C4.5 (0.425 $\to$ 0.433).
+  \item \textbf{CART.} As expected, depth had a much greater impact than the criterion used. The Gini and entropy criteria produced equal results at 0.428. On the other hand, restricting the maximum tree depth to five resulted in a decrease in cross-validation accuracy to 0.408. When predicting continuous outcomes, limiting the tree depth to five produced a decrease in $R^2$ from 0.392 to 0.311.
+\end{itemize}
+C4.5 is the top performing tree model (test accuracy = .445), while the regression tree produces an $R^2$ of .395. One advantage of trees is that they can naturally process categorical data and provide rule-based explanations; however, tree splits are made greedily, resulting in unstable predictions, and individual leaves are small and noisy.
+
+\paragraph{Bagging.}
+We bagged~\cite{breiman1996bagging} both an unstable and a stable model. Specifically, we chose to bag a full CART tree with 100 bootstrap samples (unstable), and linear/logistic regression (stable).
+\begin{itemize}
+  \item \textbf{Bagging of Regression Trees:} Bagging improved CV $R^2$ by just under 0.01 points, from 0.392 to 0.401.
+  \item \textbf{Bagging of Linear/Logistic Models:} No improvement occurred (.3985 for both linear models; .4396 vs .4404 for logistic).
+  \item \textbf{Bagging of Classification Trees:} Only a slight improvement occurred (.429 vs .428).
+\end{itemize}
+In summary, this is the point of Lec.~13 shown in numbers. Due to how bootstrapping affects deep trees, smoothing occurs through bagging; however, very little happens when you bag a linear model. The majority of the misclassifications occur due to rows with identical features but differing labels, which every single bootstrap model predicts incorrectly in the same manner. Also, bagging increases the training time (for example, from 1 second for one regression tree to 62 seconds for the bagged trees).
+
+\paragraph{Random Forests.}
+Random forests consist of 200 trees, where each tree tries $m$ randomly selected columns at each split~\cite{breiman2001random}, and we experimented with varying $m$ and the leaf size.
+\begin{itemize}
+  \item \textbf{Regression:} $m = 33\%$ of total columns with leaf size = 3 rows (CV = 0.406, test = 0.408).
+  \item \textbf{Classification:} $m = \sqrt{175}$ with leaf size = 10 rows (CV = 0.433, test = 0.440).
+\end{itemize}
+As expected, leaf size impacted performance significantly more than $m$ did. With unpruned trees (the lecture version, with leaf size = 1), we only achieved a classification accuracy of .421, because larger leaves can average away label noise. Column sampling provided a marginal benefit over pure bagging (0.406 vs .401 for regression).
+
+Random forests capture complex interactions between features, are stable (classification fold spread $\pm 0.002$) and train quickly (27\,s and 9.5\,s), but are difficult to interpret.
+
+\paragraph{AdaBoost.}
+AdaBoost~\cite{freund1997decision} builds multiple decision trees sequentially and gives more weight to the rows that the previous trees predicted incorrectly (Lecture~13).
+\begin{itemize}
+  \item \textbf{Classification:} More trees and/or more depth resulted in better performance. Stumps achieved at most .418, while trees with a maximum depth of 6 and 300 trees achieved .435 (test .439).
+  \item \textbf{Regression:} It performed poorly ($R^2$ .335) and worsened as more trees were added ($R^2$ .32 with 200 trees).
+\end{itemize}
+It seems that most difficult-to-predict rows here are pair ends whose salaries cannot be explained by any feature. Thus, each additional tree simply learns the noise present in some subset of previously incorrect predictions. Misclassifying a row hurts a classification model less than a large squared error hurts a regression model, which is why classification suffered less than regression under AdaBoost.
+
+\paragraph{Naive Bayes and Bayesian Network.}
+Both use the count-based approach on the seven categories. Naive Bayes reaches 0.446 on the test set with 695 parameters that were learned in 0.01 seconds, and the choice of the smoothing parameter $\alpha$ makes little difference (CV from 0.4382 to 0.4385). For the Bayesian network~\cite{pearl1988probabilistic}, we tested five structure shapes (Lec.~11). The structures ranged from the naive Bayes shape (S0) to shapes where the title depends on experience and year, or where experience and country are parents of the class. CV preferred S0, because each additional parent increases the number of cells in the CPT (S3 requires 12{,}963 parameters), most cells see few rows, and the accuracy of the model drops (S3 reached at most 0.434). While the independence assumptions are violated here, classification only requires that the classes are ranked correctly by probability. The models provide probabilities; they are simple to interpret and simple to retrain using counts.
+
+\paragraph{Support Vector Machines.}
+All four kernels presented in Lec.~12~\cite{cortes1995support} were used.
+\begin{itemize}
+  \item \textbf{Linear SVM:} No effect of $C$ could be measured (CV from 0.4384 to 0.4386), and it reached a test accuracy of 0.444.
+  \item \textbf{Kernels other than linear:} The polynomial and RBF kernels achieved accuracies of 0.446 and 0.447 respectively. The sigmoid kernel reached an accuracy of 0.419.
+  \item \textbf{SVR:} The RBF SVR achieves a test $R^2$ of 0.406, while the linear SVR achieves a test $R^2$ of 0.390.
+\end{itemize}
+Almost no improvement in accuracy was obtained by adding the kernels; however, a significant increase in computational cost resulted. Final fits required between 1{,}000 and 1{,}142 seconds (306 seconds for the RBF SVR), while fitting the linear SVM required only 1.8 seconds. Predicting the test set with the RBF SVM required 766 seconds. As discussed in Lec.~12, many training examples become support vectors when the classes overlap, and this results in slow performance on large datasets. Therefore, only the linear SVM is computationally feasible.
+
+\paragraph{Neural Network.}
+A neural network was trained based on Lec.~6 and~7 and implemented manually: sigmoid hidden units, a squared error loss function, and backpropagation~\cite{rumelhart1986learning} with one weight update per example row at a constant learning rate, over twenty passes. The size of the hidden layer(s) was varied (16, 64, or 64+32 units). Additionally, the learning rate was optimized.
+
+In classification, the network had the best CV score of all classifiers (0.441), and in regression it was strong ($R^2 = 0.400$). On the test data, classification decreased to 0.420 and regression to $R^2 = 0.386$.
+
+See Figure~\ref{fig:mlp}(b) to understand why this occurred. Due to a single update per example row, the weights do not converge, since examples with identical attributes pull them in opposing directions. With our seed, test accuracy jumped between 0.420 and 0.450 from one pass to the next. Training happened to stop on its worst pass, which was the worst final result of the sixteen seeds we tried. Over sixteen seeds, the network scored between 0.420 and 0.453 for classification and between $R^2 = 0.369$ and $R^2 = 0.400$ for regression.
+
+Batch updates are smooth but slow (Figure~\ref{fig:mlp}(a)): 600 passes took about as long as twenty stochastic passes and still ended with a higher training error.
+
+The network discovers feature combinations; however, its outcome depends on the random start and on when training ends, it cannot explain individual predictions, and it takes approximately forty-one to forty-seven seconds to train.
+
+\begin{figure}
+  \centering
+  \includegraphics[width=\linewidth]{fig_mlp_updates.pdf}
+  \caption{The classification neural network. (a) Training error per pass for stochastic and batch updates, which took approximately the same time to run. (b) Test accuracy after each stochastic pass of the neural network, for two seeds.}
+  \label{fig:mlp}
+\end{figure}

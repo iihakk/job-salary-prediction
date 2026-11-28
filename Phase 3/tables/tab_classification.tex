@@ -1,0 +1,25 @@
+\begin{tabular}{@{}llrrrrrrr@{}}
+\toprule
+Model & Chosen setting & CV accuracy & Test acc. & Macro F1 & Upper-mid recall & Within one & AUC & Fit (s) \\
+\midrule
+Neural network (sigmoid MLP) & hidden=64, lr=0.05 & 0.441 $\pm$ 0.003 & 0.420 & 0.399 & 0.359 & 0.815 & 0.710 & 47 \\
+Logistic regression (exact) & none & 0.440 $\pm$ 0.004 & 0.448 & 0.393 & 0.026 & 0.791 & 0.709 & 3 \\
+Logistic regression (SGD) & $\eta$=0.001, passes=50 & 0.440 $\pm$ 0.003 & 0.447 & 0.388 & 0.016 & 0.793 & 0.707 & 7 \\
+Bagging (logistic regression) & trees=25 & 0.440 $\pm$ 0.003 & 0.449 & 0.394 & 0.027 & 0.791 & 0.709 & 82 \\
+SVM, linear & C=0.1 & 0.439 $\pm$ 0.004 & 0.444 & 0.384 & 0.017 & 0.781 & 0.705 & 2 \\
+Naive Bayes & $\alpha$=2.0 & 0.438 $\pm$ 0.002 & 0.446 & 0.405 & 0.069 & 0.795 & 0.707 & 0.0 \\
+Bayesian network & S0, $\alpha$=1.0 & 0.438 $\pm$ 0.002 & 0.446 & 0.405 & 0.069 & 0.795 & 0.707 & 0.0 \\
+AdaBoost (trees) & depth=6, trees=300, lr=1.0 & 0.435 $\pm$ 0.003 & 0.439 & 0.396 & 0.054 & 0.800 & 0.700 & 43 \\
+C4.5 tree & min split=100, pruned & 0.435 $\pm$ 0.003 & 0.445 & 0.409 & 0.086 & 0.797 & 0.703 & 0.1 \\
+Random forest & m=sqrt, leaf=10 & 0.433 $\pm$ 0.002 & 0.440 & 0.396 & 0.058 & 0.790 & 0.704 & 9 \\
+SVM, RBF kernel$^\dagger$ & C=3.0, $\gamma$=0.1 & 0.430 $\pm$ 0.006 & 0.447 & 0.397 & 0.036 & 0.795 & 0.690 & 1051 \\
+Bagging (trees) & trees=100, leaf=20 & 0.429 $\pm$ 0.002 & 0.437 & 0.404 & 0.092 & 0.790 & 0.698 & 35 \\
+SVM, polynomial kernel$^\dagger$ & C=1.0, degree=3 & 0.428 $\pm$ 0.007 & 0.446 & 0.398 & 0.041 & 0.796 & 0.689 & 1000 \\
+CART tree & gini, depth=none, leaf=20 & 0.428 $\pm$ 0.001 & 0.434 & 0.403 & 0.105 & 0.787 & 0.695 & 0.6 \\
+ID3 tree & min split=20, pruned & 0.426 $\pm$ 0.003 & 0.434 & 0.397 & 0.078 & 0.788 & 0.694 & 0.1 \\
+KNN & k=50, manhattan & 0.415 $\pm$ 0.002 & 0.417 & 0.388 & 0.096 & 0.783 & 0.679 & 0.1 \\
+SVM, sigmoid kernel$^\dagger$ & C=1.0, $\gamma$=0.01 & 0.386 $\pm$ 0.013 & 0.419 & 0.356 & 0.003 & 0.793 & 0.681 & 1142 \\
+Perceptron & $\eta$=0.1, passes=50 & 0.377 $\pm$ 0.016 & 0.363 & 0.320 & 0.278 & 0.774 & 0.645 & 4 \\
+Majority baseline & none & 0.292 $\pm$ 0.000 & 0.292 & 0.113 & 0.000 & 0.778 & 0.500 & 0.0 \\
+\bottomrule
+\end{tabular}

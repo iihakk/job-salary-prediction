@@ -1,0 +1,80 @@
+{
+ "serving": [
+  {
+   "name": "reg_random_forest",
+   "size_mb": 47.580845,
+   "latency_ms": 7.164291542721912,
+   "online": false
+  },
+  {
+   "name": "reg_svr_rbf",
+   "size_mb": 65.126639,
+   "latency_ms": 3.8321875035762787,
+   "online": false
+  },
+  {
+   "name": "reg_bagging_trees",
+   "size_mb": 20.871858,
+   "latency_ms": 4.7551869647577405,
+   "online": false
+  },
+  {
+   "name": "cls_mlp",
+   "size_mb": 0.092758,
+   "latency_ms": 0.015583005733788013,
+   "online": false
+  },
+  {
+   "name": "cls_logistic_exact",
+   "size_mb": 0.004532,
+   "latency_ms": 0.186416000360623,
+   "online": false
+  },
+  {
+   "name": "cls_svm_linear",
+   "size_mb": 0.00621,
+   "latency_ms": 0.060999998822808266,
+   "online": false
+  }
+ ],
+ "drift": [
+  {
+   "name": "reg_random_forest",
+   "mean_log_error_2025": -0.005254661905061947
+  },
+  {
+   "name": "reg_svr_rbf",
+   "mean_log_error_2025": -0.012428595500916682
+  },
+  {
+   "name": "reg_bagging_trees",
+   "mean_log_error_2025": -0.004575513563317922
+  },
+  {
+   "name": "reg_linear_regression",
+   "mean_log_error_2025": -0.024825910487691463
+  }
+ ],
+ "median_salary_by_year": {
+  "2020": 79833.0,
+  "2021": 82528.0,
+  "2022": 129300.0,
+  "2023": 142200.0,
+  "2024": 140000.0,
+  "2025": 138000.0
+ },
+ "rows_by_year": {
+  "2020": 75,
+  "2021": 214,
+  "2022": 1114,
+  "2023": 4538,
+  "2024": 27690,
+  "2025": 38282
+ },
+ "merged_train_ceiling": {
+  "r2": 0.5689609922777313,
+  "accuracy": 0.5262891960172388,
+  "distinct_feature_vectors": 3995,
+  "rows": 33645
+ }
+}

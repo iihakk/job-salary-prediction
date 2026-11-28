@@ -1,0 +1,45 @@
+{
+ "ceiling_test_in_sample": {
+  "r2": 0.5348314072612412,
+  "accuracy": 0.5343808663004936,
+  "distinct_feature_vectors": 2563,
+  "rows": 14383
+ },
+ "ceiling_train_in_sample": {
+  "r2": 0.48371566315107106,
+  "accuracy": 0.47987137145836956,
+  "distinct_feature_vectors": 4685,
+  "rows": 57530
+ },
+ "lookup_model_train_to_test": {
+  "r2": 0.35011091095252633,
+  "accuracy": 0.4120141834109713,
+  "test_rows_with_identical_train_row": 0.979281095738024
+ },
+ "class_majority_share_test": {
+  "0": 0.6537966537966537,
+  "1": 0.5471653168175321,
+  "2": 0.29652285898261427,
+  "3": 0.6036318096430808
+ },
+ "class_share_test": [
+  0.2701105471737468,
+  0.29187234930125844,
+  0.21594938469025934,
+  0.22206771883473544
+ ],
+ "pairs": {
+  "pairs": 29856,
+  "rows_in_pairs": 0.8303366567936257,
+  "median_high_to_low_ratio": 1.5,
+  "pairs_with_ends_in_different_classes": 0.7096396034297964,
+  "log_variance_share_within_pairs": 0.17610761110203943,
+  "upper_middle_partner_class_share": {
+   "0": 0.16459081531290592,
+   "1": 0.38373958890502025,
+   "2": 0.11354779552227401,
+   "3": 0.3381218002597998
+  },
+  "upper_middle_rows_in_pairs": 0.8425830543394283
+ }
+}

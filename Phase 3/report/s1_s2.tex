@@ -1,0 +1,61 @@
+\section{Introduction}
+We utilize a variety of machine learning algorithms to create predictions regarding the annual salary for jobs related to artificial intelligence and/or data science from seven attributes of the job listed in the aijobs.net salary database~\cite{foorilla2026salaries} (\url{https://github.com/foorilla/ai-jobs-net-salaries}). Both regression and classification techniques are used. The regression technique uses the natural logarithm of the salary in U.S.\ dollars as the target variable. Classification uses four predefined classes (Low, Lower-middle, Upper-middle and High), with the class edges at the \$100k, \$150k and \$200k salary levels. We apply every supervised learning algorithm presented in the course to both forms of the problem, make a determination as to which form of the problem is more suitable for our application, and then compare the three highest-ranked models of that form to determine which model to advance to Phase~IV.
+
+Prior research has compared several machine learning models for their ability to predict salaries~\cite{vijh2026predictive,wang2022employee,kablaoui2022machine}, and Vijh et al.\ reported $R^2$ values greater than 0.85 when they tested their approach on the Kaggle ``Jobs in Data'' dataset. Unfortunately, prior research cannot provide a direct comparison to our results because there was not enough similarity in our datasets to do so. On our data, even predicting the mean of each combination of features on the training rows only reaches $R^2$ 0.48 (see Section~\ref{sec:improve}).
+
+\subsection{Changes Since Phase II}
+Both suggestions made by the Phase~II feedback were implemented:
+\begin{itemize}
+  \item \textbf{Duplicate Rows Removed.} Of the original 151{,}445 rows, 79{,}532 (approximately 52.5\%) were exact duplicates in all eleven fields including salary. These duplicated rows did not contribute any additional knowledge to our analysis and could potentially result in having the same row represented on both sides of a 5-fold cross-validation split. A total of 71{,}913 unique rows remained.
+  \item \textbf{Experience Level One-Hot Encoded.} While the 0 through 3 coding scheme utilized previously had implied equal intervals between levels, the median salary increased by 43\%, 28\% and 22\% respectively from one level to the next. All categorical fields have now been one-hot encoded.
+\end{itemize}
+The remainder of the Phase~II process remains intact.
+
+\section{Data and Setup}
+\label{sec:setup}
+\subsection{Data}
+The rows cover the period from 2020 to 2025 and include 420 distinct job titles along with representation of 104 countries. An overwhelming majority of these rows (83.6\%) are for individuals who reside within the United States. The seven attributes consist of the calendar year of employment, experience level, employment type, job title, country of residence, percentage of time spent working remotely and company size. Job titles and countries with fewer than thirty training rows are coded as ``Other'', resulting in 175 one-hot encoded columns in total, 132 of which represent job titles. Naive Bayes, the Bayesian network, ID3 and C4.5 rely on these seven categories directly. The four classes represent 27.0\%, 29.2\%, 21.6\% and 22.2\% of all rows.
+
+There is one characteristic of the data that will impact every aspect of what follows. Approximately eighty-three percent of all rows exist in consecutive pairs containing identical attributes (features), where one row of the pair contains a higher salary and the other contains a lower salary. For example, a job advertisement that specifies a pay range for a position would appear as two rows with identical features, one for each end of that pay range. We retain both rows in our main results, and Section~\ref{sec:improve} tests merging them.
+
+\subsection{Protocol and Metrics}
+\emph{Protocol.}
+\begin{itemize}
+  \item \textbf{Divide.} The data was divided once: 80\% went to training and 20\% to testing, with both being stratified by class. As such, there were 57{,}530 training rows and 14{,}383 test rows. All of the encoding used for these models was fit to the training set only.
+  \item \textbf{Parameter selection.} Parameters for each of the models were selected using grid search along with 5-fold stratified cross-validation (CV) on the training set (see Table~\ref{tab:grids}).
+  \item \textbf{Test.} Using the best parameters found, each model was refitted on the entire training set, and then scored once on the test set.
+  \item \textbf{Kernel SVMs.} Their parameters were searched on a 10{,}000-row subsample because their training times grew much more quickly than the size of the dataset. On a sample of 8{,}000 rows, it took approximately 12 seconds per fold. On all of the rows, a single fit took approximately 1{,}051 seconds.
+  \item \textbf{Tools.} Most of the models were built using scikit-learn~\cite{pedregosa2011scikit}. The ID3, C4.5, Bayesian network and neural network were implemented manually.
+\end{itemize}
+
+\emph{Metrics.}
+\begin{itemize}
+  \item \textbf{Regression:} $R^2$ on log salary, root mean squared error (RMSE) in dollars and binned accuracy (the predicted salary placed through the class boundaries).
+  \item \textbf{Classification:} accuracy, per-class recall, macro F1 measure, macro area under the ROC curve (AUC), and within-one accuracy (at most one class off, given that the classes have an order).
+\end{itemize}
+
+\emph{Baselines.}
+\begin{itemize}
+  \item Training mean ($R^2 = 0$).
+  \item Largest class (29.2\%).
+\end{itemize}
+
+\subsection{Success Criteria}
+\label{sec:criteria}
+We cannot use just the score to select the model for two reasons. First, we need to make sure that the chosen model can be deployed to a server behind an API, where it will be re-trained based upon user feedback in Phase~V. Second, the task has two versions (Section~\ref{sec:regcls}), and we need to pick the version that best fits our problem before evaluating its models. We then evaluate the top three candidates from this version according to:
+\begin{enumerate}
+  \item \textbf{Accuracy:} How close are the CV and test scores to the ceiling of the data? If the gap between two models' CV scores is smaller than one fold standard deviation, we consider them tied.
+  \item \textbf{Simplicity:} When models are tied based on accuracy, we select the simplest model. This is known as Occam's Razor (Lec.~2). This helps us select a model that is easier to train, easier to explain and typically generalises better. A simpler model that is consistently worse, however, is not considered tied.
+  \item \textbf{Mistake Magnitude:} We look at how many class steps off the predictions are and at the magnitude of the mistakes (RMSE in dollars).
+  \item \textbf{Stability:} Models should perform similarly across all five folds and all random seeds used. Additionally, we want to see the performance on the newest year (training on 2020 to 2024 and testing on 2025).
+  \item \textbf{Retrainability:} In less than one minute, we expect to be able to fully retrain our model to allow for frequent updates based upon user feedback.
+  \item \textbf{Serving:} We expect predictions to occur quickly enough for real-time requests.
+  \item \textbf{Unseen Titles:} Can a text representation of a title, which works for any title, be used instead of the title columns?
+\end{enumerate}
+
+\begin{table*}
+  \caption{Parameters tested for each model (R = regression, C = classification), with each setting being evaluated by 5-fold CV on the training set. ``scale'' is scikit-learn's default $\gamma$.}
+  \label{tab:grids}
+  \small
+  \input{../tables/tab_grids.tex}
+\end{table*}

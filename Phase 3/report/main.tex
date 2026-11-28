@@ -1,0 +1,44 @@
+\documentclass[sigconf]{acmart}
+
+\settopmatter{printacmref=false}
+\setcopyright{none}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+\acmConference[ML Course Project]{Phase III}{2026}{AUC}
+
+\graphicspath{{../figures/}}
+\usepackage{booktabs}
+\usepackage{xurl}
+\setlength{\emergencystretch}{2em}
+
+\begin{document}
+
+\title{Job Salary Prediction, Phase III: A Comparative Study of Supervised Models}
+
+\author{Abdulaziz Al-Haidary}
+\affiliation{%
+  \institution{School of Sciences and Engineering, The American University in Cairo}
+  \city{Cairo}
+  \country{Egypt}}
+\email{iihak@aucegypt.edu}
+
+\author{Wahiba Elhimer}
+\affiliation{%
+  \institution{School of Sciences and Engineering, The American University in Cairo}
+  \city{Cairo}
+  \country{Egypt}}
+\email{wahiba@aucegypt.edu}
+
+\begin{abstract}
+We make predictions of the salaries for AI and data jobs using seven job attributes, both as regression on log salary and as classification into four salary groups. After eliminating the 52.5\% duplicate rows and applying one-hot encoding to every category, we compare the performance of twenty-eight models presented in the course: Linear Regression, Logistic Regression, Perceptron, K-Nearest Neighbor (KNN), ID3, C4.5, CART Trees, Bagging, Random Forests, AdaBoost, Naive Bayes Classifier, Bayesian Network, Support Vector Machines (SVM) with four different kernels, and a Neural Network. Settings were determined based upon 5-fold cross-validation. On a common class scale, regression makes approximately half as many ``large'' errors (two or more classes off) as classification does, and it identifies all classes. Therefore, we have treated this problem as regression. All three of our top performing models (the random forest, the radial basis function support vector regressor (RBF SVR) and the bagged tree model) perform similarly on this task, achieving an approximate test $R^2$ of .41, or roughly 84\% of the ceiling set by identical rows that have different salaries. Applying Occam's Razor, we select the random forest model. The random forest model achieves the highest score among the three while being no more complex than either alternative. We trace this limit to the salary ranges that are stored as two rows, and we evaluate four potential enhancements.
+\end{abstract}
+
+\maketitle
+
+\input{s1_s2}
+\input{s3_s4}
+\input{s5_s9}
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references}
+
+\end{document}

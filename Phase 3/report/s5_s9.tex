@@ -1,0 +1,142 @@
+\section{Regression vs.\ Classification}
+\label{sec:regcls}
+Since putting the output of each regression model through the class boundaries produces a classification for every row, we can compare the performance of all the models on the same basis. On the test set:
+\begin{itemize}
+  \item \textbf{Correct classification:} classifiers .36 to .45, regression models .38 to .41.
+  \item \textbf{Classification wrong by 2+ classes:} classifiers 19\% to 23\% of rows, regression models 11\% to 13\%.
+  \item \textbf{Upper-middle found:} classifiers .003 to .11, except for two unstable models (perceptron .28 and neural network .36); regression models .42 to .60.
+  \item \textbf{Average number of classes away from the actual class:} classifiers .79 to .88 classes, regression models .71 to .74 classes.
+\end{itemize}
+
+The main reason is that the classifier must pick between the two ends of an Upper-middle salary range. The typical labels used on these ends are Lower-middle and High. As such, the classifier almost always predicts either Lower-middle or High instead of Upper-middle. A regression model will predict the middle of the salary range, which is where Upper-middle sits (Figure~\ref{fig:confusion}). Because classifiers do not care about the order of the classes, confusing High with Low, which are far apart on the salary scale, costs them no more than a very close call. Therefore, we will treat salary prediction as a regression problem:
+\begin{itemize}
+  \item the salary is ordered in nature, and the class edges are arbitrary;
+  \item regression is less likely to make large errors, and it finds every class;
+  \item the application may display both the salary and the class determined from the salary, but a class cannot be converted back to a salary.
+\end{itemize}
+In terms of the number of correct classifications, the classifiers predict the exact class correctly about .04 more often. However, this advantage does not offset the points above.
+
+\begin{figure}
+  \centering
+  \includegraphics[width=\linewidth]{fig_confusion.pdf}
+  \caption{Test-set confusion matrices, normalised by the true class: the random forest's predicted salary put through the class edges, and logistic regression trained on the classes.}
+  \label{fig:confusion}
+\end{figure}
+
+\section{Top Three Models and Their Variability}
+\label{sec:top3}
+Ranking the regression models by CV $R^2$ yields:
+\begin{enumerate}
+  \item random forest (0.406);
+  \item RBF SVR (0.402);
+  \item bagged trees (0.401).
+\end{enumerate}
+Table~\ref{tab:top3} lists the experiments contained in this section and in Section~\ref{sec:improve}.
+
+\begin{table*}
+  \caption{The top three models ($R^2$ on log salary). Worst / best fold: lowest and highest of the five CV folds. 5 seeds: worst and best test score over five random seeds. The last four columns refit the chosen model on changed data: training on 2020 to 2024 and testing on 2025; each pair of salaries replaced by its midpoint; the title columns replaced by a 384-dimensional text embedding of the titles; the title replaced by one of twenty k-means clusters of those embeddings.}
+  \label{tab:top3}
+  \small
+  \input{../tables/tab_top3.tex}
+\end{table*}
+
+\emph{There is a tie.}
+\begin{itemize}
+  \item The CV gaps (0.004 and 0.0015) are smaller than the fold-to-fold standard deviation of every model (0.009 to 0.015).
+  \item The test scores were 0.408, 0.406 and 0.403.
+  \item Fold by fold, the forest outperformed bagged trees on all five folds (by 0.004 to 0.006), and the SVR on three of five folds.
+\end{itemize}
+
+\emph{Sources of variability.}
+\begin{itemize}
+  \item \textbf{Folds.} The worst and best folds differed by 0.024 to 0.034. Most of this difference came from how the rows landed in each fold: the fold scores of the forest and bagged trees had a correlation of 0.99. The SVR had much more noise ($\pm 0.015$) due to being tuned on a subset, using 2{,}000-row folds.
+  \item \textbf{Seeds.} Since the SVR solves a convex problem, it always produced the same model. Both the forest and bagged trees varied little (by about 0.0005), since averaging 200 or 100 trees cancels the randomness of each individual tree. In stark contrast, the neural network moved by about 0.03 (Section~\ref{sec:models}).
+  \item \textbf{Time.} When trained on the years 2020 to 2024 and tested on 2025, $R^2$ fell to 0.383 to 0.395. There was no movement in salary levels: the medians for the years 2023 to 2025 are \$142k, \$140k and \$138k respectively, and on 2025 the mean error of each model was within 1.3\% of zero. The decline can be attributed to two factors:
+  \begin{itemize}
+    \item the salaries from 2025 were noisier (their ceiling $R^2$ is 0.460, against 0.484 for the training set);
+    \item there were fewer training rows (33{,}631), which hurt the ensemble methods the most (the forest declined from 0.408 to 0.385), consistent with the still-increasing learning curve of the forest.
+  \end{itemize}
+  \item \textbf{Agreement.} The predicted values from the three models were correlated with each other at $r = .97$ to $r = .995$; the forest and bagged trees were essentially equivalent models; and averaging the three gave $R^2 = .411$, just slightly greater than the $R^2 = .408$ obtained from the forest alone.
+\end{itemize}
+
+\emph{Where they fail.} The forest finds every class (recall 0.49, 0.45, 0.57 and 0.67 from Low to High), but it overpredicts Upper-middle: it predicted Upper-middle for 43\% of the test rows, whereas only 21.6\% were Upper-middle. About 11\% of the forest's classifications were at least two steps away.
+
+\section{Why Performance Is Limited and How to Improve It}
+\label{sec:improve}
+\emph{The ceiling.} There are only 4{,}685 distinct combinations of feature values among the 57{,}530 rows of the training set, and many rows with the same combination have different salaries. Therefore, if you predict each combination's own mean value, or its most frequent class, on the training data, you achieve the ceiling: $R^2 = 0.484$ and accuracy = 0.480.
+\begin{itemize}
+  \item The forest achieves 84\% of the ceiling for $R^2$ on the test data, and the best individual classifier achieved 93\% of the ceiling for accuracy.
+  \item A network outside of what was taught (with ReLU units and an Adam optimizer) did not exceed CV $R^2 = 0.412$, which suggests that a more complicated model does not break this limit.
+  \item If you simply memorized the groupings of rows, the performance would actually be worse on the test data ($R^2 = 0.350$ and accuracy = 0.412), since there are very few rows per grouping. Models that share information among groupings therefore perform better.
+\end{itemize}
+
+\emph{The salary pairs.} The 29{,}856 pairs represent 83.0\% of the rows. Typically, the larger end of a pair is approximately 1.5 times the smaller end, and the difference between the two ends of a pair accounts for approximately 17.6\% of the total variance in log salary, which cannot be explained by any feature. Approximately 84.3\% of the Upper-middle rows belong to a pair where the other end is typically either Lower-middle (38.4\%) or High (33.8\%). Therefore, only 29.7\% of the Upper-middle test rows appear in a feature combination where Upper-middle is the most common class, versus 55\% to 65\% for each of the other classes.
+
+\emph{Adding more rows will not help much.} As shown in Figure~\ref{fig:lc}, the learning curves (for accuracy and $R^2$) flatten out quickly. For example, doubling the amount of training data from 28{,}765 to 57{,}530 rows added only .003 to the accuracy of logistic regression, and less than .001 to the $R^2$ of linear regression. The regression forest is the one curve that continues to rise clearly (from $R^2$ .397 to .408). Adding more information per row would bring significantly more benefit than adding more rows.
+
+\begin{figure}
+  \centering
+  \includegraphics[width=\linewidth]{fig_learning_curve.pdf}
+  \caption{Test score against the number of training rows (log scale).}
+  \label{fig:lc}
+\end{figure}
+
+\emph{Improvements we tested} (Table~\ref{tab:top3}):
+\begin{itemize}
+  \item \textbf{Merging the pairs} into one row with the midpoint of their salaries (42{,}057 rows) raises the $R^2$ values to .471 to .483, increases the share of classes that are within one step to .92, and increases the ceiling to $R^2 = .569$. This confirms that the pairs were the main reason why our performance was limited, but it changes the target to the middle of a range instead of the original endpoints of each pair.
+  \item \textbf{A title embedding} replaces the 132 title columns with 384 values from the all-MiniLM-L6-v2 model used in Phase~II~\cite{reimers2019sentence}. All three models improved by .004 to .008 (the forest to .413). Each title receives its own vector close to similar titles, regardless of whether it is rare or new. This is only one test result and should be verified using cross-validation.
+  \item \textbf{Title clusters} (k-means; Lecture~15) reduced the accuracy of all models ($R^2$ .36 to .38 with between 10 and 40 clusters) and did not show an obvious elbow in the k-means error. Titles may have similar meanings yet still pay differently.
+  \item \textbf{Averaging} the top three models gives $R^2 = .411$.
+\end{itemize}
+
+\emph{Improvements we propose:}
+\begin{itemize}
+  \item \textbf{Richer features:} company, city, industry, skills and job description would increase the potential performance (the ceiling) itself.
+  \item \textbf{Predict a range:} a model that predicts both the lower and the higher bound of a pair of salaries could use both rows in a pair as targets, rather than treating them as conflicting labels.
+  \item \textbf{Collecting new data during Phase~IV:} the app can collect those fields.
+\end{itemize}
+
+\section{Choice of Model}
+\label{sec:choice}
+\begin{table}
+  \caption{Top three models against our success criteria. Predict one row: median time of 200 single-row predictions, each like one API call.}
+  \label{tab:choice}
+  \small
+  \setlength{\tabcolsep}{3pt}
+  \input{../tables/tab_choice.tex}
+\end{table}
+
+Since the three models are tied on accuracy, we had to use the remaining decision-making factors (simplicity and the others) to choose between them (Table~\ref{tab:choice}).
+\begin{itemize}
+  \item \textbf{The RBF SVR was the most complicated.} Its kernel has two settings ($C$ and $\gamma$), and these could only be tuned using a sub-sample of the data. It also needed 306 seconds to refit, five times our limit, and after training the size of the model was 65\,MB, because it stores a list of support vectors. By Occam's razor, it is the first of the three models to eliminate.
+  \item \textbf{Random forest and bagged trees} both produce an average of their constituent tree models, and both are relatively easy to interpret by looking at their feature importances. However, on all five cross-validation folds and on the test set, the random forest performed slightly better than bagged trees. Furthermore, while bagged trees produced a model less than half the size of the random forest (21\,MB vs.\ 48\,MB), they still required approximately 35 seconds longer to train. Finally, both models take less than 10 milliseconds to make a prediction, so serving does not separate them.
+\end{itemize}
+Therefore, we selected the \textbf{random forest}. It is the best of the three and no more complex than the model it beats, so the choice costs no accuracy.
+
+\emph{Why not a simpler model?} Linear regression is the simplest model that we trained. It is relatively easy to understand and takes approximately .3 seconds to retrain. Although it did not finish far behind the forest, it is clearly not tied with it, since it finishes behind on all five cross-validation folds (with margins ranging from .006 to .010 $R^2$). Linear regression only adds effects up, so it cannot represent combinations such as a title within one country. It is also less effective at identifying the Upper-middle income level (0.52 vs.\ 0.57). As we defined earlier, a model that is consistently worse is not considered tied; thus, Occam's razor does not come into play here. We retained linear regression as the baseline that the forest must compete against in Phase~IV.
+
+\emph{What the forest provides to the application:}
+\begin{itemize}
+  \item a salary and its class for any input provided;
+  \item predictions that are stable across seeds (they move by only .0005);
+  \item feature importances to explain its prediction decisions;
+  \item retraining on user feedback in under one minute;
+  \item further improvement from the title embedding, which can also cover titles that have never been entered before.
+\end{itemize}
+
+\emph{And what does it cost?}
+\begin{itemize}
+  \item the size of the model is 48\,MB;
+  \item the time required per request is approximately seven milliseconds;
+  \item the model cannot be trained incrementally, but the training time is low enough not to be a concern;
+  \item the model loses more than the SVR when tested on data from 2025, which should decrease with additional rows in the training set.
+\end{itemize}
+
+\section{Conclusion}
+We have trained 28 models from the course on our cleaned, one-hot encoded data. Regression suits our problem better than classification: it makes half as many big errors and finds every salary class. The top three regression models all perform similarly, at a test $R^2$ of approximately .41, or roughly 84\% of what is possible with our seven input variables. We chose the random forest because it is the best of the three and no more complex than the alternatives (the RBF SVR and bagged trees). It also performed consistently better than linear regression, which is significantly simpler than our chosen model but not tied with it. The limit to further improvement is in our data: approximately 83\% of the rows represent one of the two ends of a salary range. Combining those rows allows us to improve our $R^2$ to approximately .48, and adding a title embedding improves every model. In Phase~IV we will design the forest's inputs, target and retraining.
+
+\section*{Code and Data}
+The data preparation code is in \texttt{prep.py} under \texttt{src/}, and each model has its own script in \texttt{src/models/}. The custom models are located in \texttt{custom\_models.py} under \texttt{src/}, and the analysis scripts in \texttt{src/analysis/} create all tables and figures used in this paper.
+
+\section*{AI Usage Disclosure}
+Claude has been used to assist in preparing this phase. It was used in code, preparing plots, and tables.

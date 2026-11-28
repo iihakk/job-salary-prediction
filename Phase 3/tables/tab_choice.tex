@@ -1,0 +1,17 @@
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Criterion & Random forest & RBF SVR & Bagged trees \\
+\midrule
+CV $R^2$ & 0.406 $\pm$ 0.009 & 0.402 $\pm$ 0.015 & 0.401 $\pm$ 0.009 \\
+Test $R^2$ (our seed) & 0.408 & 0.406 & 0.403 \\
+Test $R^2$, 5 seeds & 0.407 / 0.408 & fixed & 0.403 / 0.403 \\
+RMSE (k\$) & 66.7 & 66.6 & 66.9 \\
+Class within one & 0.891 & 0.892 & 0.889 \\
+Test on 2025 & 0.385 & 0.395 & 0.383 \\
+With title embedding & 0.413 & 0.410 & 0.411 \\
+Full refit (s) & 27.4 & 305.9 & 62.4 \\
+Predict one row (ms) & 7.16 & 3.83 & 4.76 \\
+Model size (MB) & 47.6 & 65.1 & 20.9 \\
+Explanation & importances & no & importances \\
+\bottomrule
+\end{tabular}

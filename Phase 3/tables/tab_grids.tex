@@ -1,0 +1,33 @@
+\begin{tabular}{@{}p{0.27\linewidth}p{0.6\linewidth}r@{}}
+\toprule
+Model (task) & Values tried & Settings \\
+\midrule
+AdaBoost (trees) (C) & depth $\in$ \{1, 3, 6\}; trees $\in$ \{100, 300\}; lr $\in$ \{0.5, 1.0\} & 12 \\
+Bagging (logistic regression) (C) & trees $\in$ \{25\} & 1 \\
+Bagging (trees) (C) & trees $\in$ \{100\}; leaf $\in$ \{1, 5, 20\} & 3 \\
+Bayesian network (C) & structure $\in$ \{S0\_naive, S1\_title\_exp, S2\_plus\_remote\_res, S3\_plus\_title\_year, S4\_causal\}; $\alpha$ $\in$ \{0.5, 1.0, 2.0\} & 15 \\
+C4.5 tree (C) & min split $\in$ \{2, 20, 100\}; prune $\in$ \{False, True\} & 6 \\
+CART tree (C) & criterion $\in$ \{gini, entropy\}; depth $\in$ \{5, 10, 20, none\}; leaf $\in$ \{1, 5, 20\} & 24 \\
+ID3 tree (C) & min split $\in$ \{2, 20, 100\}; prune $\in$ \{False, True\} & 6 \\
+KNN (C) & k $\in$ \{5, 15, 25, 50, 100\}; metric $\in$ \{euclidean, manhattan, cosine\} & 15 \\
+Logistic regression (SGD) (C) & $\eta$ $\in$ \{0.001, 0.01, 0.1\}; passes $\in$ \{10, 50\} & 6 \\
+Naive Bayes (C) & $\alpha$ $\in$ \{0.1, 0.5, 1.0, 2.0, 5.0\} & 5 \\
+Neural network (sigmoid MLP) (C) & hidden $\in$ \{16, 64, 64-32\}; lr $\in$ \{0.05, 0.2\} & 6 \\
+Perceptron (C) & $\eta$ $\in$ \{0.01, 0.1, 1.0\}; passes $\in$ \{5, 20, 50\} & 9 \\
+Random forest (C) & m $\in$ \{sqrt, 0.33, 0.6\}; leaf $\in$ \{1, 3, 10\} & 9 \\
+SVM, RBF kernel (C) & C $\in$ \{0.3, 1.0, 3.0, 10.0\}; $\gamma$ $\in$ \{scale, 0.01, 0.1\} & 12 \\
+SVM, linear (C) & C $\in$ \{0.01, 0.1, 1.0, 10.0\} & 4 \\
+SVM, polynomial kernel (C) & C $\in$ \{0.3, 1.0, 3.0\}; degree $\in$ \{2, 3\} & 6 \\
+SVM, sigmoid kernel (C) & C $\in$ \{0.1, 1.0\}; $\gamma$ $\in$ \{scale, 0.01\} & 4 \\
+AdaBoost (trees) (R) & depth $\in$ \{3, 8\}; trees $\in$ \{50, 200\}; lr $\in$ \{0.1, 1.0\} & 8 \\
+Bagging (linear regression) (R) & trees $\in$ \{50\} & 1 \\
+Bagging (trees) (R) & trees $\in$ \{100\}; leaf $\in$ \{1, 5, 20\} & 3 \\
+CART regression tree (R) & depth $\in$ \{5, 10, 20, none\}; leaf $\in$ \{1, 5, 20, 50\} & 16 \\
+KNN (R) & k $\in$ \{5, 15, 25, 50, 100\}; metric $\in$ \{euclidean, manhattan, cosine\} & 15 \\
+Linear regression (R) & intercept $\in$ \{True, False\} & 2 \\
+Neural network (sigmoid MLP) (R) & hidden $\in$ \{16, 64, 64-32\}; lr $\in$ \{0.01, 0.05\} & 6 \\
+Random forest (R) & m $\in$ \{sqrt, 0.33, 0.6\}; leaf $\in$ \{1, 3, 10\} & 9 \\
+SVR, RBF kernel (R) & C $\in$ \{0.3, 1.0, 3.0\}; $\gamma$ $\in$ \{scale, 0.05\} & 6 \\
+SVR, linear (R) & C $\in$ \{0.01, 0.1, 1.0\}; $\epsilon$ $\in$ \{0.0, 0.1\} & 6 \\
+\bottomrule
+\end{tabular}

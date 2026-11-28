@@ -1,0 +1,12 @@
+{
+ "regression": [
+  "reg_random_forest",
+  "reg_svr_rbf",
+  "reg_bagging_trees"
+ ],
+ "classification": [
+  "cls_mlp",
+  "cls_logistic_exact",
+  "cls_svm_linear"
+ ]
+}

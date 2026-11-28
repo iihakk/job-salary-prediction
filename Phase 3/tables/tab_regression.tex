@@ -1,0 +1,17 @@
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Model & Chosen setting & CV $R^2$ & Test $R^2$ & RMSE (k\$) & Binned acc. & Fit (s) \\
+\midrule
+Random forest & m=0.33, leaf=3 & 0.406 $\pm$ 0.009 & 0.408 & 66.7 & 0.408 & 27 \\
+SVR, RBF kernel$^\dagger$ & C=1.0, $\gamma$=0.05 & 0.402 $\pm$ 0.015 & 0.406 & 66.6 & 0.409 & 306 \\
+Bagging (trees) & trees=100, leaf=5 & 0.401 $\pm$ 0.009 & 0.403 & 66.9 & 0.407 & 62 \\
+Neural network (sigmoid MLP) & hidden=64, lr=0.01 & 0.400 $\pm$ 0.005 & 0.386 & 69.0 & 0.410 & 41 \\
+Bagging (linear regression) & trees=50 & 0.398 $\pm$ 0.009 & 0.393 & 67.1 & 0.402 & 16 \\
+Linear regression & no intercept & 0.398 $\pm$ 0.009 & 0.393 & 67.1 & 0.402 & 0.3 \\
+SVR, linear & C=1.0, $\epsilon$=0.1 & 0.397 $\pm$ 0.009 & 0.390 & 67.0 & 0.403 & 2 \\
+CART regression tree & depth=none, leaf=5 & 0.392 $\pm$ 0.008 & 0.395 & 67.0 & 0.403 & 1 \\
+AdaBoost (trees) & depth=8, trees=50, lr=0.1 & 0.339 $\pm$ 0.008 & 0.335 & 70.4 & 0.384 & 16 \\
+KNN & k=25, cosine & 0.332 $\pm$ 0.007 & 0.334 & 68.0 & 0.392 & 0.0 \\
+Mean baseline & none & 0.000 $\pm$ 0.000 & 0.000 & 79.9 & 0.299 & 0.0 \\
+\bottomrule
+\end{tabular}
